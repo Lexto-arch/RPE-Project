@@ -1,0 +1,92 @@
+@{
+    var tiene = (HashSet<string>)ViewBag.Permisos;
+    Func<string, bool> puede = clave => (bool)ViewBag.EsSuperadministrador || tiene.Contains(clave);
+    string controlador = ViewBag.ControladorActual as string ?? "";
+
+    string activo(string c) => controlador.Equals(c, StringComparison.OrdinalIgnoreCase) ? "activo" : "";
+
+    bool grupoRrhh = puede("empleados.ver") || puede("departamentos.ver") || puede("puestos.ver") ||
+                     puede("horarios.ver") || puede("asistencia.ver") || puede("vacaciones.ver") || puede("permisos.ver");
+    bool grupoInventario = puede("productos.ver") || puede("inventario.ver") || puede("inventariofisico.ver");
+    bool grupoCompras = puede("proveedores.ver") || puede("compras.ver");
+    bool grupoVentas = puede("pos.ver") || puede("ventas.ver") || puede("clientes.ver");
+    bool grupoCaja = puede("caja.ver");
+    bool grupoAdmin = puede("usuarios.ver") || puede("roles.ver") || puede("auditoria.ver") ||
+                      puede("configuracion.ver") || puede("respaldos.ver");
+}
+
+<nav class="rpe-nav">
+    @if (puede("dashboard.ver"))
+    {
+        <a class="rpe-nav-enlace @activo("Inicio")" asp-controller="Inicio" asp-action="Panel">
+            <i class="bi bi-grid-1x2-fill"></i><span class="rpe-nav-texto">Dashboard</span>
+        </a>
+    }
+
+    @if (grupoRrhh)
+    {
+        <div class="rpe-nav-grupo-titulo">Recursos Humanos</div>
+        @if (puede("empleados.ver")) { <a class="rpe-nav-enlace @activo("Empleados")" asp-controller="Empleados" asp-action="Index"><i class="bi bi-people-fill"></i><span class="rpe-nav-texto">Empleados</span></a> }
+        @if (puede("departamentos.ver")) { <a class="rpe-nav-enlace @activo("Departamentos")" asp-controller="Departamentos" asp-action="Index"><i class="bi bi-diagram-3-fill"></i><span class="rpe-nav-texto">Departamentos</span></a> }
+        @if (puede("puestos.ver")) { <a class="rpe-nav-enlace @activo("Puestos")" asp-controller="Puestos" asp-action="Index"><i class="bi bi-briefcase-fill"></i><span class="rpe-nav-texto">Puestos</span></a> }
+        @if (puede("horarios.ver")) { <a class="rpe-nav-enlace @activo("Horarios")" asp-controller="Horarios" asp-action="Index"><i class="bi bi-calendar2-week-fill"></i><span class="rpe-nav-texto">Horarios</span></a> }
+        @if (puede("asistencia.ver")) { <a class="rpe-nav-enlace @activo("Asistencia")" asp-controller="Asistencia" asp-action="Index"><i class="bi bi-fingerprint"></i><span class="rpe-nav-texto">Asistencia</span></a> }
+        @if (puede("vacaciones.ver")) { <a class="rpe-nav-enlace @activo("Vacaciones")" asp-controller="Vacaciones" asp-action="Index"><i class="bi bi-sun-fill"></i><span class="rpe-nav-texto">Vacaciones</span></a> }
+        @if (puede("permisos.ver")) { <a class="rpe-nav-enlace @activo("PermisosEmpleados")" asp-controller="PermisosEmpleados" asp-action="Index"><i class="bi bi-file-earmark-text-fill"></i><span class="rpe-nav-texto">Permisos y ausencias</span></a> }
+    }
+
+    @if (grupoVentas)
+    {
+        <div class="rpe-nav-grupo-titulo">Ventas</div>
+        @if (puede("pos.ver")) { <a class="rpe-nav-enlace @activo("Pos")" asp-controller="Pos" asp-action="Index"><i class="bi bi-shop"></i><span class="rpe-nav-texto">Punto de venta</span></a> }
+        @if (puede("ventas.ver")) { <a class="rpe-nav-enlace @activo("Ventas")" asp-controller="Ventas" asp-action="Index"><i class="bi bi-receipt"></i><span class="rpe-nav-texto">Ventas</span></a> }
+        @if (puede("clientes.ver")) { <a class="rpe-nav-enlace @activo("Clientes")" asp-controller="Clientes" asp-action="Index"><i class="bi bi-person-vcard-fill"></i><span class="rpe-nav-texto">Clientes</span></a> }
+    }
+
+    @if (grupoInventario)
+    {
+        <div class="rpe-nav-grupo-titulo">Inventario</div>
+        @if (puede("productos.ver")) { <a class="rpe-nav-enlace @activo("Productos")" asp-controller="Productos" asp-action="Index"><i class="bi bi-box-seam-fill"></i><span class="rpe-nav-texto">Productos</span></a> }
+        @if (puede("inventario.ver")) { <a class="rpe-nav-enlace @activo("Inventario")" asp-controller="Inventario" asp-action="Index"><i class="bi bi-archive-fill"></i><span class="rpe-nav-texto">Existencias</span></a> }
+        @if (puede("inventario.ver")) { <a class="rpe-nav-enlace" asp-controller="Inventario" asp-action="Movimientos"><i class="bi bi-arrow-left-right"></i><span class="rpe-nav-texto">Movimientos</span></a> }
+        @if (puede("inventariofisico.ver")) { <a class="rpe-nav-enlace @activo("InventarioFisico")" asp-controller="InventarioFisico" asp-action="Index"><i class="bi bi-clipboard-data-fill"></i><span class="rpe-nav-texto">Inventario físico</span></a> }
+        @if (puede("productos.ver")) { <a class="rpe-nav-enlace @activo("Categorias")" asp-controller="Categorias" asp-action="Index"><i class="bi bi-tags-fill"></i><span class="rpe-nav-texto">Categorías</span></a> }
+        @if (puede("productos.ver")) { <a class="rpe-nav-enlace @activo("Marcas")" asp-controller="Marcas" asp-action="Index"><i class="bi bi-bookmark-fill"></i><span class="rpe-nav-texto">Marcas</span></a> }
+        @if (puede("productos.ver")) { <a class="rpe-nav-enlace @activo("UnidadesMedida")" asp-controller="UnidadesMedida" asp-action="Index"><i class="bi bi-rulers"></i><span class="rpe-nav-texto">Unidades</span></a> }
+    }
+
+    @if (grupoCompras)
+    {
+        <div class="rpe-nav-grupo-titulo">Compras</div>
+        @if (puede("proveedores.ver")) { <a class="rpe-nav-enlace @activo("Proveedores")" asp-controller="Proveedores" asp-action="Index"><i class="bi bi-truck"></i><span class="rpe-nav-texto">Proveedores</span></a> }
+        @if (puede("compras.ver")) { <a class="rpe-nav-enlace @activo("Compras")" asp-controller="Compras" asp-action="Index"><i class="bi bi-cart-fill"></i><span class="rpe-nav-texto">Compras</span></a> }
+    }
+
+    @if (grupoCaja)
+    {
+        <div class="rpe-nav-grupo-titulo">Caja</div>
+        <a class="rpe-nav-enlace @activo("Cajas")" asp-controller="Cajas" asp-action="Index"><i class="bi bi-cash-coin"></i><span class="rpe-nav-texto">Cajas</span></a>
+    }
+
+    @if (puede("reportes.ver"))
+    {
+        <div class="rpe-nav-grupo-titulo">Reportes</div>
+        <a class="rpe-nav-enlace @activo("Reportes")" asp-controller="Reportes" asp-action="Index"><i class="bi bi-graph-up-arrow"></i><span class="rpe-nav-texto">Reportes</span></a>
+    }
+
+    @if (puede("notificaciones.ver"))
+    {
+        <div class="rpe-nav-grupo-titulo">Comunicación</div>
+        <a class="rpe-nav-enlace @activo("Notificaciones")" asp-controller="Notificaciones" asp-action="Index"><i class="bi bi-bell-fill"></i><span class="rpe-nav-texto">Notificaciones</span></a>
+    }
+
+    @if (grupoAdmin)
+    {
+        <div class="rpe-nav-grupo-titulo">Administración</div>
+        @if (puede("usuarios.ver")) { <a class="rpe-nav-enlace @activo("Usuarios")" asp-controller="Usuarios" asp-action="Index"><i class="bi bi-person-badge-fill"></i><span class="rpe-nav-texto">Usuarios</span></a> }
+        @if (puede("roles.ver")) { <a class="rpe-nav-enlace @activo("Roles")" asp-controller="Roles" asp-action="Index"><i class="bi bi-shield-lock-fill"></i><span class="rpe-nav-texto">Roles y permisos</span></a> }
+        @if (puede("auditoria.ver")) { <a class="rpe-nav-enlace @activo("Auditoria")" asp-controller="Auditoria" asp-action="Index"><i class="bi bi-journal-text"></i><span class="rpe-nav-texto">Auditoría</span></a> }
+        @if (puede("configuracion.ver")) { <a class="rpe-nav-enlace @activo("Configuracion")" asp-controller="Configuracion" asp-action="Index"><i class="bi bi-gear-fill"></i><span class="rpe-nav-texto">Configuración</span></a> }
+        @if (puede("respaldos.ver")) { <a class="rpe-nav-enlace @activo("Respaldos")" asp-controller="Respaldos" asp-action="Index"><i class="bi bi-hdd-stack-fill"></i><span class="rpe-nav-texto">Respaldos</span></a> }
+    }
+</nav>

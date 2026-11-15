@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="PosSystem.App/PosSystem.App.csproj" />
+  <Project Path="PosSystem.Tests/PosSystem.Tests.csproj" />
+</Solution>

@@ -1,0 +1,167 @@
+@model EmpleadoForm
+@{
+    ViewData["TituloPagina"] = Model.Id == 0 ? "Nuevo empleado" : "Editar empleado";
+    var departamentos = ViewBag.Departamentos as List<Departamento> ?? new();
+    var puestos = ViewBag.Puestos as List<Puesto> ?? new();
+    var supervisores = ViewBag.Supervisores as List<Empleado> ?? new();
+    var usuarios = ViewBag.Usuarios as List<Usuario> ?? new();
+    var horarios = ViewBag.Horarios as List<Horario> ?? new();
+}
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-titulo"><span><i class="bi bi-person-badge me-1"></i> @(Model.Id == 0 ? "Nuevo empleado" : "Editar empleado")</span></div>
+    <div class="rpe-tarjeta-cuerpo">
+        <form method="post" asp-action="@(Model.Id == 0 ? "Crear" : "Editar")">
+            @if (Model.Id != 0) { <input type="hidden" asp-for="Id" /> }
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+            <h6 class="text-uppercase text-primary mb-3">Información personal</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="Codigo"></label>
+                    <input asp-for="Codigo" class="form-control" />
+                    <span asp-validation-for="Codigo" class="text-danger small"></span>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="Dui"></label>
+                    <input asp-for="Dui" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" asp-for="Nombres"></label>
+                    <input asp-for="Nombres" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" asp-for="Apellidos"></label>
+                    <input asp-for="Apellidos" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" asp-for="FechaNacimiento"></label>
+                    <input asp-for="FechaNacimiento" class="form-control" type="date" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" asp-for="Genero"></label>
+                    <select asp-for="Genero" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                        <option value="Masculino">Masculino</option>
+                        <option value="Femenino">Femenino</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" asp-for="EstadoCivil"></label>
+                    <select asp-for="EstadoCivil" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                        <option>Soltero/a</option><option>Casado/a</option>
+                        <option>Divorciado/a</option><option>Viudo/a</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" asp-for="Telefono"></label>
+                    <input asp-for="Telefono" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="Correo"></label>
+                    <input asp-for="Correo" class="form-control" type="email" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="Direccion"></label>
+                    <input asp-for="Direccion" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="ContactoEmergenciaNombre"></label>
+                    <input asp-for="ContactoEmergenciaNombre" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="ContactoEmergenciaTelefono"></label>
+                    <input asp-for="ContactoEmergenciaTelefono" class="form-control" />
+                </div>
+            </div>
+
+            <h6 class="text-uppercase text-primary mb-3">Datos laborales</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Departamento</label>
+                    <select asp-for="DepartamentoId" class="form-select">
+                        <option value="0">-- Seleccione --</option>
+                        @foreach (var d in departamentos)
+                        {
+                            <option value="@d.Id">@d.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Puesto</label>
+                    <select asp-for="PuestoId" class="form-select">
+                        <option value="0">-- Seleccione --</option>
+                        @foreach (var p in puestos)
+                        {
+                            <option value="@p.Id">@p.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Supervisor</label>
+                    <select asp-for="SupervisorId" class="form-select">
+                        <option value="">-- Sin supervisor --</option>
+                        @foreach (var s in supervisores.Where(s => s.Id != Model.Id))
+                        {
+                            <option value="@s.Id">@s.Nombres @s.Apellidos</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" asp-for="FechaContratacion"></label>
+                    <input asp-for="FechaContratacion" class="form-control" type="date" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" asp-for="TipoContrato"></label>
+                    <select asp-for="TipoContrato" class="form-select" asp-items="Html.GetEnumSelectList<TipoContrato>()"></select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" asp-for="Jornada"></label>
+                    <select asp-for="Jornada" class="form-select" asp-items="Html.GetEnumSelectList<TipoJornada>()"></select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" asp-for="SalarioBase"></label>
+                    <input asp-for="SalarioBase" class="form-control" type="number" step="0.01" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Horario</label>
+                    <select asp-for="HorarioId" class="form-select">
+                        <option value="">-- Sin horario --</option>
+                        @foreach (var h in horarios)
+                        {
+                            <option value="@h.Id">@h.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Usuario del sistema</label>
+                    <select asp-for="UsuarioId" class="form-select">
+                        <option value="">-- Sin usuario --</option>
+                        @foreach (var u in usuarios)
+                        {
+                            <option value="@u.Id">@u.Nombres @u.Apellidos (@u.NombreUsuario)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end pb-1">
+                    <div>
+                        <label class="form-label" asp-for="Estado"></label>
+                        <select asp-for="Estado" class="form-select" asp-items="Html.GetEnumSelectList<EstadoEmpleado>()"></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+                @if (Model.Id != 0)
+                {
+                    <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@Model.Id">Cancelar</a>
+                }
+                else
+                {
+                    <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>

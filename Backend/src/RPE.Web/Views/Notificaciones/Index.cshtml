@@ -1,0 +1,56 @@
+@model List<Notificacion>
+@{
+    ViewData["TituloPagina"] = "Notificaciones";
+}
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-titulo">
+        <span><i class="bi bi-bell me-1"></i> Notificaciones</span>
+        @if (Model.Any(n => !n.Leida))
+        {
+            <form method="post" asp-action="MarcarTodas" class="m-0">
+                <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-check2-all me-1"></i>Marcar todas como leídas</button>
+            </form>
+        }
+    </div>
+    <div class="rpe-tarjeta-cuerpo">
+        @if (Model.Count == 0)
+        {
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                No tiene notificaciones
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-2">
+                @foreach (var n in Model)
+                {
+                    <div class="d-flex align-items-start gap-3 p-3 rounded-3 border @(n.Leida ? "bg-white" : "bg-light")" data-rpe-notificacion="@n.Id">
+                        <span class="fs-4 @(n.Tipo.ToString() switch {
+                            "Alerta" => "text-warning",
+                            "Exito" => "text-success",
+                            "Error" => "text-danger",
+                            _ => "text-primary" })">
+                            <i class="bi @(n.Tipo.ToString() switch {
+                                "Alerta" => "bi-exclamation-circle-fill",
+                                "Exito" => "bi-check-circle-fill",
+                                "Error" => "bi-x-circle-fill",
+                                _ => "bi-info-circle-fill" })"></i>
+                        </span>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">@n.Titulo</div>
+                            <div class="text-muted small">@n.Mensaje</div>
+                            <div class="text-muted" style="font-size: 0.72rem;">@n.FechaCreacion.ToString("dd/MM/yyyy hh:mm tt")</div>
+                        </div>
+                        @if (!n.Leida)
+                        {
+                            <form method="post" asp-action="MarcarLeida" asp-route-id="@n.Id">
+                                <button type="submit" class="btn btn-sm btn-light border" title="Marcar como leída"><i class="bi bi-check2"></i></button>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

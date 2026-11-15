@@ -1,0 +1,1879 @@
+Sí. Vamos a hacerlo como si **Veltrix** hubiera recibido un contrato real de una empresa ficticia y vos fueras el desarrollador encargado de construir el sistema desde cero.
+
+Voy a plantearlo como un proyecto profesional de **RPE (Recursos, Personal y Empresa)**, pero suficientemente completo para que te sirva como ejercicio real de desarrollo: requerimientos funcionales, módulos, usuarios, permisos, base de datos, pantallas, reglas de negocio, seguridad, reportes, auditoría, etc.
+
+# DOCUMENTO DE REQUERIMIENTOS DEL SISTEMA RPE
+
+**Empresa contratante:** Grupo Nova Empresarial, S.A. de C.V.
+**Proyecto:** Sistema Integral de Gestión Empresarial RPE
+**Versión:** 1.0
+**Estado:** Documento de requerimientos para desarrollo
+**Desarrollador:** Jostyn Alexander Henríquez Martínez
+**Tipo de proyecto:** Software empresarial a la medida
+**Modalidad:** Aplicación web responsive
+**Idioma principal:** Español
+**Moneda:** USD
+**País inicial:** El Salvador
+
+---
+
+# 1. CONTEXTO DEL PROYECTO
+
+Grupo Nova Empresarial es una empresa dedicada a la comercialización de productos y servicios, actualmente administra gran parte de sus operaciones mediante hojas de cálculo, documentos físicos y diferentes sistemas independientes.
+
+Esto ha provocado:
+
+* Información duplicada.
+* Errores humanos.
+* Dificultad para conocer el estado real de la empresa.
+* Pérdida de tiempo en procesos administrativos.
+* Falta de control sobre empleados.
+* Problemas para controlar inventarios.
+* Dificultad para generar reportes.
+* Falta de historial de operaciones.
+* Ausencia de un sistema centralizado.
+
+La empresa solicita desarrollar un sistema denominado **RPE**, cuyo objetivo será centralizar la gestión de las principales operaciones de la organización.
+
+---
+
+# 2. OBJETIVO GENERAL
+
+Desarrollar un sistema empresarial integral que permita administrar desde una única plataforma:
+
+* Personal.
+* Clientes.
+* Proveedores.
+* Productos.
+* Inventario.
+* Ventas.
+* Compras.
+* Caja.
+* Recursos.
+* Asistencia.
+* Usuarios.
+* Permisos.
+* Reportes.
+* Configuración.
+* Auditoría.
+
+El sistema deberá ser **modular, seguro, escalable, mantenible y preparado para futuras ampliaciones**.
+
+---
+
+# 3. OBJETIVOS ESPECÍFICOS
+
+El sistema deberá permitir:
+
+1. Registrar empleados.
+2. Administrar departamentos.
+3. Controlar puestos.
+4. Gestionar horarios.
+5. Registrar entradas y salidas.
+6. Administrar vacaciones.
+7. Registrar permisos y ausencias.
+8. Administrar clientes.
+9. Administrar proveedores.
+10. Administrar productos.
+11. Controlar existencias.
+12. Registrar compras.
+13. Registrar ventas.
+14. Controlar movimientos de inventario.
+15. Administrar cajas.
+16. Generar reportes.
+17. Administrar usuarios.
+18. Controlar permisos.
+19. Mantener historial de operaciones.
+20. Generar estadísticas empresariales.
+21. Proteger información sensible.
+22. Permitir crecimiento futuro del sistema.
+
+---
+
+# 4. TIPOS DE USUARIO
+
+El sistema tendrá diferentes niveles de acceso.
+
+## 4.1 Superadministrador
+
+Acceso total.
+
+Podrá:
+
+* Crear usuarios.
+* Eliminar usuarios.
+* Modificar permisos.
+* Configurar el sistema.
+* Consultar auditoría.
+* Gestionar módulos.
+* Realizar respaldos.
+* Administrar empresas/sucursales.
+* Modificar configuraciones críticas.
+
+---
+
+## 4.2 Administrador
+
+Podrá:
+
+* Gestionar empleados.
+* Gestionar clientes.
+* Gestionar proveedores.
+* Gestionar productos.
+* Gestionar inventario.
+* Gestionar compras.
+* Gestionar ventas.
+* Consultar reportes.
+
+No podrá modificar configuraciones críticas del sistema.
+
+---
+
+## 4.3 Recursos Humanos
+
+Acceso a:
+
+* Empleados.
+* Departamentos.
+* Puestos.
+* Asistencia.
+* Horarios.
+* Vacaciones.
+* Permisos.
+* Expedientes.
+
+No tendrá acceso a configuraciones técnicas.
+
+---
+
+## 4.4 Supervisor
+
+Podrá:
+
+* Consultar empleados.
+* Registrar asistencia.
+* Consultar inventario.
+* Autorizar determinadas operaciones.
+* Consultar reportes correspondientes a su área.
+
+---
+
+## 4.5 Vendedor
+
+Podrá:
+
+* Crear ventas.
+* Consultar clientes.
+* Consultar productos.
+* Consultar existencias.
+* Imprimir comprobantes.
+
+No podrá modificar inventario directamente.
+
+---
+
+## 4.6 Encargado de inventario
+
+Podrá:
+
+* Registrar entradas.
+* Registrar salidas.
+* Realizar ajustes.
+* Realizar inventarios físicos.
+* Consultar movimientos.
+
+---
+
+## 4.7 Usuario de consulta
+
+Solo podrá visualizar información autorizada.
+
+No podrá modificar datos.
+
+---
+
+# 5. SISTEMA DE PERMISOS
+
+No se deberán utilizar únicamente roles rígidos.
+
+El sistema deberá manejar permisos individuales.
+
+Ejemplo:
+
+```text
+VENTAS
+ ├── ventas.ver
+ ├── ventas.crear
+ ├── ventas.editar
+ ├── ventas.anular
+ └── ventas.imprimir
+```
+
+Otro ejemplo:
+
+```text
+INVENTARIO
+ ├── inventario.ver
+ ├── inventario.crear
+ ├── inventario.editar
+ ├── inventario.ajustar
+ └── inventario.eliminar
+```
+
+Esto permitirá crear roles personalizados.
+
+---
+
+# 6. INICIO / DASHBOARD
+
+Al iniciar sesión, el usuario visualizará un dashboard dependiendo de sus permisos.
+
+### Información general
+
+Ejemplo:
+
+```text
+┌─────────────────────────────────────────────┐
+│ RPE                     Usuario: Jostyn     │
+├─────────────────────────────────────────────┤
+│                                             │
+│ Ventas de hoy       $2,450.00               │
+│ Compras de hoy      $1,120.00               │
+│ Productos           1,248                   │
+│ Stock bajo          17                      │
+│ Empleados           42                      │
+│                                             │
+├─────────────────────────────────────────────┤
+│ Ventas últimos 7 días                       │
+│                 GRÁFICA                     │
+│                                             │
+├─────────────────────────────────────────────┤
+│ Alertas                                     │
+│ • 5 productos con stock crítico             │
+│ • 2 solicitudes pendientes                  │
+│ • 3 empleados ausentes                      │
+└─────────────────────────────────────────────┘
+```
+
+Los widgets serán configurables según el usuario.
+
+---
+
+# 7. MÓDULO DE EMPLEADOS
+
+El sistema deberá permitir registrar empleados.
+
+## Información personal
+
+* Código de empleado.
+* DUI.
+* Nombres.
+* Apellidos.
+* Fecha de nacimiento.
+* Género.
+* Estado civil.
+* Fotografía.
+* Teléfono.
+* Correo.
+* Dirección.
+* Contacto de emergencia.
+
+## Información laboral
+
+* Departamento.
+* Puesto.
+* Fecha de contratación.
+* Tipo de contrato.
+* Jornada.
+* Salario base.
+* Supervisor.
+* Estado.
+
+Estados:
+
+```text
+Activo
+Inactivo
+Suspendido
+Vacaciones
+Retirado
+```
+
+---
+
+# 8. EXPEDIENTE DEL EMPLEADO
+
+Cada empleado tendrá un expediente digital.
+
+Podrá contener:
+
+* Contrato.
+* Documentos.
+* Certificaciones.
+* Evaluaciones.
+* Incapacidades.
+* Permisos.
+* Historial laboral.
+* Cambios salariales.
+* Cambios de puesto.
+
+Los documentos podrán almacenarse digitalmente.
+
+---
+
+# 9. DEPARTAMENTOS
+
+El sistema permitirá:
+
+* Crear departamento.
+* Editar departamento.
+* Desactivar departamento.
+* Asignar responsable.
+* Consultar empleados pertenecientes.
+
+Ejemplos:
+
+```text
+Administración
+Ventas
+Informática
+Recursos Humanos
+Contabilidad
+Inventario
+Marketing
+Gerencia
+```
+
+---
+
+# 10. PUESTOS DE TRABAJO
+
+Cada puesto tendrá:
+
+* Nombre.
+* Descripción.
+* Departamento.
+* Salario mínimo.
+* Salario máximo.
+* Estado.
+
+Ejemplo:
+
+```text
+Puesto:
+Desarrollador Junior
+
+Departamento:
+Informática
+
+Descripción:
+Desarrollo y mantenimiento de sistemas.
+
+Estado:
+Activo
+```
+
+---
+
+# 11. ASISTENCIA
+
+El sistema deberá registrar:
+
+* Entrada.
+* Salida.
+* Entrada de almuerzo.
+* Regreso de almuerzo.
+* Horas trabajadas.
+* Horas extras.
+* Llegadas tardías.
+* Ausencias.
+
+Puede existir un sistema de:
+
+```text
+PIN
+Código QR
+Usuario
+Dispositivo autorizado
+```
+
+---
+
+# 12. CONTROL DE HORARIOS
+
+Cada empleado podrá tener un horario asignado.
+
+Ejemplo:
+
+```text
+Lunes       8:00 - 17:00
+Martes      8:00 - 17:00
+Miércoles   8:00 - 17:00
+Jueves      8:00 - 17:00
+Viernes     8:00 - 17:00
+```
+
+El sistema calculará automáticamente:
+
+* Horas trabajadas.
+* Retrasos.
+* Salidas anticipadas.
+* Horas extras.
+
+---
+
+# 13. VACACIONES
+
+Recursos Humanos podrá:
+
+* Configurar días disponibles.
+* Registrar solicitudes.
+* Aprobar solicitudes.
+* Rechazar solicitudes.
+* Consultar historial.
+
+Flujo:
+
+```text
+Empleado
+   ↓
+Solicitud
+   ↓
+Supervisor
+   ↓
+RRHH
+   ↓
+Aprobada / Rechazada
+```
+
+---
+
+# 14. PERMISOS Y AUSENCIAS
+
+Se podrán registrar:
+
+* Permiso personal.
+* Cita médica.
+* Emergencia.
+* Incapacidad.
+* Asuntos familiares.
+* Otros.
+
+Cada solicitud tendrá:
+
+* Fecha.
+* Hora.
+* Motivo.
+* Documento adjunto.
+* Estado.
+* Usuario que aprobó.
+* Fecha de aprobación.
+
+---
+
+# 15. MÓDULO DE CLIENTES
+
+Información:
+
+* Código.
+* Nombre.
+* DUI/NIT.
+* Teléfono.
+* Correo.
+* Dirección.
+* Tipo de cliente.
+* Estado.
+
+Historial:
+
+```text
+Cliente
+ ├── Compras
+ ├── Facturas
+ ├── Pagos
+ ├── Deudas
+ └── Historial
+```
+
+---
+
+# 16. MÓDULO DE PROVEEDORES
+
+Datos:
+
+* Código.
+* Empresa.
+* Contacto.
+* NIT.
+* Teléfono.
+* Correo.
+* Dirección.
+* Condiciones de pago.
+* Estado.
+
+Historial:
+
+* Compras.
+* Facturas.
+* Pagos.
+* Productos suministrados.
+
+---
+
+# 17. MÓDULO DE PRODUCTOS
+
+Cada producto tendrá:
+
+* Código.
+* SKU.
+* Código de barras.
+* Nombre.
+* Descripción.
+* Categoría.
+* Marca.
+* Proveedor.
+* Precio de compra.
+* Precio de venta.
+* Existencia.
+* Stock mínimo.
+* Stock máximo.
+* Unidad de medida.
+* Fotografía.
+* Estado.
+
+---
+
+# 18. CATEGORÍAS
+
+Ejemplo:
+
+```text
+Electrónica
+Computación
+Accesorios
+Oficina
+Hogar
+Limpieza
+```
+
+Las categorías serán configurables.
+
+---
+
+# 19. INVENTARIO
+
+El inventario deberá registrar cada movimiento.
+
+Tipos:
+
+```text
+ENTRADA
+SALIDA
+AJUSTE
+DEVOLUCIÓN
+TRASLADO
+```
+
+Cada movimiento tendrá:
+
+* Producto.
+* Cantidad.
+* Fecha.
+* Usuario.
+* Motivo.
+* Documento relacionado.
+* Existencia anterior.
+* Existencia posterior.
+
+Ejemplo:
+
+```text
+Existencia anterior: 50
+
+Entrada: +20
+
+Existencia posterior: 70
+```
+
+---
+
+# 20. CONTROL DE STOCK
+
+El sistema generará alertas automáticamente.
+
+Ejemplo:
+
+```text
+Producto: Mouse Logitech
+
+Existencia: 4
+Stock mínimo: 10
+
+Estado: STOCK BAJO
+```
+
+También podrá mostrar:
+
+```text
+STOCK NORMAL
+STOCK BAJO
+STOCK CRÍTICO
+SIN EXISTENCIA
+```
+
+---
+
+# 21. INVENTARIO FÍSICO
+
+Se podrá realizar un conteo físico.
+
+Proceso:
+
+```text
+Crear inventario
+       ↓
+Seleccionar productos
+       ↓
+Realizar conteo
+       ↓
+Ingresar cantidades
+       ↓
+Comparar sistema vs físico
+       ↓
+Mostrar diferencias
+       ↓
+Autorizar ajuste
+```
+
+---
+
+# 22. MÓDULO DE COMPRAS
+
+Proceso:
+
+```text
+Solicitud
+   ↓
+Cotización
+   ↓
+Orden de compra
+   ↓
+Recepción
+   ↓
+Entrada de inventario
+   ↓
+Factura
+   ↓
+Pago
+```
+
+La compra podrá incluir:
+
+* Proveedor.
+* Productos.
+* Cantidades.
+* Precios.
+* Descuentos.
+* Impuestos.
+* Total.
+
+---
+
+# 23. MÓDULO DE VENTAS
+
+Proceso:
+
+```text
+Cliente
+ ↓
+Productos
+ ↓
+Cantidad
+ ↓
+Descuento
+ ↓
+Impuesto
+ ↓
+Total
+ ↓
+Método de pago
+ ↓
+Confirmar
+```
+
+Métodos:
+
+* Efectivo.
+* Tarjeta.
+* Transferencia.
+* Otros.
+
+---
+
+# 24. PUNTO DE VENTA — POS
+
+El sistema tendrá una interfaz POS optimizada.
+
+Debe permitir:
+
+* Buscar producto.
+* Escanear código de barras.
+* Agregar producto.
+* Modificar cantidad.
+* Eliminar producto.
+* Aplicar descuento autorizado.
+* Seleccionar cliente.
+* Seleccionar método de pago.
+* Calcular cambio.
+* Imprimir comprobante.
+
+Interfaz:
+
+```text
+┌───────────────────────────────────────────────┐
+│ BUSCAR PRODUCTO / ESCANEAR                   │
+├───────────────────────────┬───────────────────┤
+│ Producto                  │ CANT │ PRECIO     │
+│ Mouse                     │  2   │ $10.00     │
+│ Teclado                   │  1   │ $20.00     │
+│                           │      │            │
+├───────────────────────────┴───────────────────┤
+│ Subtotal:                    $40.00            │
+│ Descuento:                    $0.00            │
+│ Impuesto:                     $5.20            │
+│ TOTAL:                       $45.20            │
+│                                               │
+│ [ EFECTIVO ] [ TARJETA ] [ TRANSFERENCIA ]   │
+└───────────────────────────────────────────────┘
+```
+
+---
+
+# 25. CAJA
+
+El sistema deberá controlar las cajas.
+
+Cada caja tendrá:
+
+* Usuario responsable.
+* Fecha.
+* Hora de apertura.
+* Fondo inicial.
+* Ventas.
+* Entradas.
+* Salidas.
+* Devoluciones.
+* Efectivo esperado.
+* Efectivo contado.
+* Diferencia.
+* Hora de cierre.
+
+---
+
+# 26. APERTURA DE CAJA
+
+Ejemplo:
+
+```text
+Caja #01
+
+Responsable:
+Juan Pérez
+
+Fondo inicial:
+$100.00
+
+Hora:
+08:00 AM
+```
+
+---
+
+# 27. CIERRE DE CAJA
+
+El sistema calculará:
+
+```text
+Fondo inicial       $100
+Ventas efectivo     $850
+Entradas             $50
+Salidas              $20
+────────────────────────
+Esperado            $980
+
+Contado             $975
+
+Diferencia           -$5
+```
+
+La diferencia quedará registrada.
+
+---
+
+# 28. CAJÓN DE DINERO
+
+El sistema deberá ser compatible con cajones de dinero conectados al POS.
+
+El software deberá permitir enviar la orden de apertura cuando corresponda.
+
+Ejemplo:
+
+```text
+Venta completada
+       ↓
+Pago efectivo
+       ↓
+Confirmación
+       ↓
+Abrir cajón
+```
+
+La arquitectura deberá permitir diferentes métodos de conexión dependiendo del hardware:
+
+* Impresora térmica.
+* Puerto de impresora.
+* USB.
+* Interfaz compatible con POS.
+
+---
+
+# 29. REPORTES
+
+El sistema tendrá un módulo central de reportes.
+
+### Reportes de ventas
+
+* Ventas por día.
+* Ventas por mes.
+* Ventas por empleado.
+* Ventas por producto.
+* Ventas por categoría.
+* Ventas por método de pago.
+
+### Reportes de inventario
+
+* Existencias.
+* Stock bajo.
+* Productos sin existencia.
+* Movimientos.
+* Ajustes.
+* Productos más vendidos.
+
+### Reportes de RRHH
+
+* Asistencia.
+* Ausencias.
+* Llegadas tarde.
+* Horas trabajadas.
+* Vacaciones.
+
+---
+
+# 30. EXPORTACIÓN
+
+Los reportes podrán exportarse a:
+
+```text
+PDF
+Excel
+CSV
+```
+
+---
+
+# 31. AUDITORÍA
+
+Una de las funciones más importantes.
+
+El sistema deberá registrar las operaciones críticas.
+
+Ejemplo:
+
+```text
+Usuario:
+admin
+
+Acción:
+ELIMINÓ PRODUCTO
+
+Producto:
+Mouse Logitech
+
+Fecha:
+23/09/2026
+
+Hora:
+14:31:25
+
+IP:
+192.168.X.X
+```
+
+También:
+
+* Inicio de sesión.
+* Cierre de sesión.
+* Creación.
+* Modificación.
+* Eliminación.
+* Cambios de permisos.
+* Ajustes de inventario.
+* Anulación de ventas.
+* Aperturas de caja.
+* Cierres de caja.
+
+---
+
+# 32. SEGURIDAD
+
+El sistema deberá implementar:
+
+### Contraseñas
+
+Nunca guardar contraseñas directamente.
+
+Utilizar:
+
+```text
+HASH + SALT
+```
+
+### Sesiones
+
+* Expiración automática.
+* Cierre de sesión.
+* Protección contra sesiones duplicadas según configuración.
+
+### Autorización
+
+Cada operación deberá comprobar:
+
+```text
+¿Usuario autenticado?
+        ↓
+¿Tiene permiso?
+        ↓
+¿Puede realizar esta acción?
+```
+
+---
+
+# 33. AUTENTICACIÓN
+
+Inicio de sesión:
+
+```text
+Correo / Usuario
+Contraseña
+
+[ INICIAR SESIÓN ]
+```
+
+Opcionalmente:
+
+* Recuperación de contraseña.
+* Verificación de correo.
+* 2FA.
+* PIN para POS.
+
+---
+
+# 34. NOTIFICACIONES
+
+El sistema podrá mostrar:
+
+```text
+🔔 Stock bajo
+🔔 Solicitud pendiente
+🔔 Nueva compra
+🔔 Caja pendiente de cierre
+🔔 Producto sin existencia
+```
+
+Las notificaciones deberán poder marcarse como leídas.
+
+---
+
+# 35. CONFIGURACIÓN EMPRESARIAL
+
+El administrador podrá configurar:
+
+* Nombre de empresa.
+* Logo.
+* Dirección.
+* Teléfono.
+* Correo.
+* Moneda.
+* Impuestos.
+* Formato de documentos.
+* Numeración.
+* Sucursales.
+* Horarios.
+* Métodos de pago.
+
+---
+
+# 36. SUCURSALES
+
+El sistema deberá diseñarse pensando en múltiples sucursales.
+
+Ejemplo:
+
+```text
+Grupo Nova
+
+ ├── Sucursal Santa Tecla
+ ├── Sucursal San Salvador
+ ├── Sucursal Santa Ana
+ └── Sucursal San Miguel
+```
+
+Cada sucursal podrá tener:
+
+* Inventario.
+* Usuarios.
+* Caja.
+* Ventas.
+* Compras.
+
+---
+
+# 37. TRASLADO ENTRE SUCURSALES
+
+Proceso:
+
+```text
+Sucursal A
+     ↓
+Solicitud de traslado
+     ↓
+Autorización
+     ↓
+Preparación
+     ↓
+Envío
+     ↓
+Recepción
+     ↓
+Actualización de inventario
+```
+
+---
+
+# 38. BASE DE DATOS
+
+La base de datos deberá diseñarse de manera relacional.
+
+Tablas principales:
+
+```text
+usuarios
+roles
+permisos
+rol_permisos
+
+empleados
+departamentos
+puestos
+horarios
+asistencias
+vacaciones
+permisos_empleados
+
+clientes
+proveedores
+
+productos
+categorias
+marcas
+unidades_medida
+
+inventarios
+movimientos_inventario
+
+compras
+detalle_compras
+
+ventas
+detalle_ventas
+
+cajas
+movimientos_caja
+
+sucursales
+
+notificaciones
+auditoria
+configuracion
+```
+
+---
+
+# 39. RELACIONES IMPORTANTES
+
+Ejemplo:
+
+```text
+empleados
+    │
+    ├── departamento
+    ├── puesto
+    └── usuario
+```
+
+Ventas:
+
+```text
+ventas
+   │
+   ├── cliente
+   ├── usuario
+   ├── caja
+   │
+   └── detalle_ventas
+           │
+           └── producto
+```
+
+Inventario:
+
+```text
+producto
+   │
+   └── movimientos_inventario
+             │
+             ├── usuario
+             └── sucursal
+```
+
+---
+
+# 40. REQUERIMIENTOS NO FUNCIONALES
+
+## Rendimiento
+
+Las operaciones normales deberán responder rápidamente.
+
+Objetivo inicial:
+
+**< 2 segundos** para operaciones normales bajo condiciones de carga esperadas.
+
+---
+
+## Disponibilidad
+
+El sistema deberá estar disponible durante el horario operativo de la empresa.
+
+---
+
+## Escalabilidad
+
+La arquitectura deberá permitir aumentar:
+
+* Usuarios.
+* Productos.
+* Sucursales.
+* Ventas.
+* Empleados.
+
+sin necesidad de reconstruir completamente el sistema.
+
+---
+
+# 41. DISEÑO VISUAL
+
+El sistema deberá tener apariencia empresarial moderna.
+
+Principios:
+
+* Diseño limpio.
+* Espaciado consistente.
+* Tipografía legible.
+* Iconografía coherente.
+* Botones claramente identificables.
+* Tablas fáciles de leer.
+* Formularios organizados.
+* Mensajes de error claros.
+
+No se desea un diseño que parezca generado automáticamente.
+
+Debe sentirse como:
+
+> **Software empresarial comercial de pago.**
+
+---
+
+# 42. RESPONSIVE
+
+Debe funcionar correctamente en:
+
+* Computadora.
+* Laptop.
+* Tablet.
+* Teléfono.
+
+Sin embargo, las pantallas POS estarán optimizadas principalmente para computadoras.
+
+---
+
+# 43. VALIDACIONES
+
+Ejemplo:
+
+Si el usuario intenta vender:
+
+```text
+Producto: Teclado
+
+Stock: 2
+
+Cantidad solicitada: 5
+```
+
+El sistema deberá impedir la operación si no se permite vender sin existencia.
+
+Mensaje:
+
+> No hay suficiente inventario disponible.
+
+---
+
+# 44. ELIMINACIONES
+
+No se deberán eliminar físicamente registros importantes.
+
+En su lugar:
+
+```text
+Activo = 1
+Activo = 0
+```
+
+Esto permitirá mantener historial.
+
+---
+
+# 45. ANULACIÓN DE VENTAS
+
+Una venta confirmada no podrá simplemente eliminarse.
+
+Deberá utilizarse:
+
+```text
+ANULAR VENTA
+```
+
+Y solicitar:
+
+* Motivo.
+* Usuario autorizado.
+* Confirmación.
+
+La auditoría registrará la operación.
+
+---
+
+# 46. BACKUPS
+
+El sistema deberá permitir respaldos de información.
+
+Configuración:
+
+```text
+Backup automático
+     ↓
+Base de datos
+     ↓
+Archivo de respaldo
+```
+
+Los administradores podrán consultar el último respaldo realizado.
+
+---
+
+# 47. MANEJO DE ERRORES
+
+Nunca se deberán mostrar errores técnicos directamente al usuario.
+
+Incorrecto:
+
+```text
+SQLSTATE[23000]...
+```
+
+Correcto:
+
+> No fue posible guardar la información. Verifique los datos e inténtelo nuevamente.
+
+El error técnico deberá registrarse internamente.
+
+---
+
+# 48. ARQUITECTURA
+
+El sistema deberá desarrollarse utilizando una arquitectura organizada.
+
+Propuesta:
+
+```text
+Frontend
+   ↓
+API / Backend
+   ↓
+Lógica de negocio
+   ↓
+Base de datos
+```
+
+Separar:
+
+```text
+UI
+Controllers
+Services
+Repositories
+Models
+Database
+Security
+Reports
+```
+
+Esto facilitará mantenimiento y crecimiento.
+
+---
+
+# 49. API
+
+La API deberá utilizar endpoints organizados.
+
+Ejemplo:
+
+```text
+GET    /api/productos
+GET    /api/productos/{id}
+POST   /api/productos
+PUT    /api/productos/{id}
+DELETE /api/productos/{id}
+```
+
+Ventas:
+
+```text
+POST /api/ventas
+GET  /api/ventas
+GET  /api/ventas/{id}
+POST /api/ventas/{id}/anular
+```
+
+---
+
+# 50. REGISTRO DE CAMBIOS
+
+Cada modificación importante deberá registrar:
+
+```text
+Usuario
+Fecha
+Hora
+Registro afectado
+Valor anterior
+Valor nuevo
+```
+
+Ejemplo:
+
+```text
+Precio anterior: $10.00
+Precio nuevo:    $12.00
+Usuario:         administrador
+```
+
+---
+
+# 51. BÚSQUEDA
+
+Todas las tablas importantes deberán disponer de búsqueda.
+
+Ejemplo:
+
+```text
+Buscar producto...
+```
+
+La búsqueda podrá realizarse por:
+
+* Código.
+* Nombre.
+* SKU.
+* Código de barras.
+
+---
+
+# 52. FILTROS
+
+Las listas deberán permitir filtrar por:
+
+* Fecha.
+* Estado.
+* Categoría.
+* Usuario.
+* Sucursal.
+* Departamento.
+
+---
+
+# 53. PAGINACIÓN
+
+No cargar miles de registros simultáneamente.
+
+Ejemplo:
+
+```text
+Mostrando 1–50 de 3,245 registros
+
+< 1 2 3 4 5 >
+```
+
+---
+
+# 54. EXPERIENCIA DEL USUARIO
+
+El usuario deberá poder realizar tareas frecuentes con pocos pasos.
+
+Por ejemplo:
+
+```text
+Nueva venta
+     ↓
+Escanear producto
+     ↓
+Cobrar
+     ↓
+Finalizar
+```
+
+No deberá atravesar múltiples pantallas innecesariamente.
+
+---
+
+# 55. ATAJOS DE TECLADO PARA POS
+
+El POS deberá soportar atajos.
+
+Ejemplo:
+
+```text
+F2 → Buscar producto
+F4 → Cliente
+F6 → Descuento
+F8 → Pago
+F10 → Finalizar venta
+ESC → Cancelar
+```
+
+Los atajos deberán poder configurarse posteriormente.
+
+---
+
+# 56. IMPRESIÓN
+
+El sistema deberá permitir imprimir:
+
+* Facturas/comprobantes.
+* Tickets.
+* Reportes.
+* Inventarios.
+* Cierres de caja.
+
+Debe contemplarse compatibilidad con impresoras térmicas.
+
+---
+
+# 57. ESTADOS GENERALES
+
+Los documentos podrán utilizar estados.
+
+Ejemplo:
+
+```text
+BORRADOR
+PENDIENTE
+APROBADO
+RECHAZADO
+COMPLETADO
+ANULADO
+```
+
+---
+
+# 58. REGLAS DE NEGOCIO
+
+### Regla 1
+
+Un usuario no puede acceder a un módulo sin permiso.
+
+### Regla 2
+
+Un producto inactivo no podrá venderse.
+
+### Regla 3
+
+Una venta completada modifica automáticamente el inventario.
+
+### Regla 4
+
+Una compra recibida aumenta automáticamente el inventario.
+
+### Regla 5
+
+Una venta anulada debe generar el movimiento inverso correspondiente.
+
+### Regla 6
+
+Los movimientos de inventario deben conservar historial.
+
+### Regla 7
+
+Los cierres de caja no pueden modificarse libremente después de confirmados.
+
+### Regla 8
+
+Las operaciones críticas deben registrarse en auditoría.
+
+---
+
+# 59. PANEL ADMINISTRATIVO
+
+El administrador tendrá un menú lateral:
+
+```text
+🏠 Dashboard
+
+👥 Recursos Humanos
+   ├── Empleados
+   ├── Departamentos
+   ├── Puestos
+   ├── Asistencia
+   ├── Vacaciones
+   └── Permisos
+
+📦 Inventario
+   ├── Productos
+   ├── Categorías
+   ├── Existencias
+   ├── Movimientos
+   └── Inventario físico
+
+🛒 Compras
+   ├── Proveedores
+   ├── Solicitudes
+   ├── Órdenes
+   └── Compras
+
+💰 Ventas
+   ├── POS
+   ├── Ventas
+   └── Clientes
+
+💵 Caja
+   ├── Aperturas
+   ├── Movimientos
+   └── Cierres
+
+📊 Reportes
+
+🔔 Notificaciones
+
+👤 Usuarios
+
+🔐 Seguridad
+
+⚙️ Configuración
+
+📋 Auditoría
+```
+
+---
+
+# 60. FASES DEL DESARROLLO
+
+## FASE 1 — Análisis
+
+* Levantamiento de requisitos.
+* Diseño de arquitectura.
+* Diseño de base de datos.
+* Definición de usuarios.
+* Definición de permisos.
+
+---
+
+## FASE 2 — Sistema base
+
+Crear:
+
+* Login.
+* Usuarios.
+* Roles.
+* Permisos.
+* Dashboard.
+* Configuración.
+
+---
+
+## FASE 3 — Recursos Humanos
+
+Crear:
+
+* Empleados.
+* Departamentos.
+* Puestos.
+* Horarios.
+* Asistencia.
+* Vacaciones.
+* Permisos.
+
+---
+
+## FASE 4 — Inventario
+
+Crear:
+
+* Productos.
+* Categorías.
+* Proveedores.
+* Existencias.
+* Movimientos.
+* Inventario físico.
+
+---
+
+## FASE 5 — Compras
+
+Crear:
+
+* Solicitudes.
+* Órdenes.
+* Recepciones.
+* Compras.
+
+---
+
+## FASE 6 — Ventas
+
+Crear:
+
+* Clientes.
+* Ventas.
+* POS.
+* Comprobantes.
+* Devoluciones.
+
+---
+
+## FASE 7 — Caja
+
+Crear:
+
+* Apertura.
+* Movimientos.
+* Cierre.
+* Diferencias.
+* Integración con POS.
+
+---
+
+## FASE 8 — Reportes
+
+Crear:
+
+* Reportes administrativos.
+* Reportes de ventas.
+* Reportes de inventario.
+* Reportes de RRHH.
+* Exportaciones.
+
+---
+
+## FASE 9 — Seguridad
+
+Realizar:
+
+* Pruebas de permisos.
+* Pruebas de autenticación.
+* Pruebas de sesiones.
+* Auditoría.
+* Validaciones.
+* Protección de información.
+
+---
+
+# 61. PRUEBAS
+
+Antes de entregar el sistema se deberán realizar pruebas:
+
+### Pruebas funcionales
+
+Verificar que cada función opere correctamente.
+
+### Pruebas de integración
+
+Verificar que los módulos funcionen entre sí.
+
+Ejemplo:
+
+```text
+Venta
+ ↓
+Caja
+ ↓
+Inventario
+ ↓
+Reporte
+ ↓
+Auditoría
+```
+
+### Pruebas de seguridad
+
+Intentar acceder a módulos sin permisos.
+
+### Pruebas de rendimiento
+
+Probar múltiples registros y usuarios.
+
+### Pruebas de interfaz
+
+Verificar:
+
+* Computadora.
+* Tablet.
+* Teléfono.
+
+---
+
+# 62. CRITERIOS DE ACEPTACIÓN
+
+La empresa considerará terminado el sistema cuando:
+
+* El login funcione correctamente.
+* Los permisos funcionen.
+* Los empleados puedan administrarse.
+* El inventario sea confiable.
+* Las compras actualicen existencias.
+* Las ventas actualicen existencias.
+* El POS permita realizar ventas.
+* La caja registre operaciones.
+* Los reportes funcionen.
+* La auditoría registre acciones críticas.
+* Los datos estén protegidos.
+* Los errores críticos hayan sido solucionados.
+* La documentación esté entregada.
+
+---
+
+# 63. DOCUMENTACIÓN QUE DEBERÁ ENTREGAR EL DESARROLLADOR
+
+El proyecto deberá incluir:
+
+```text
+📁 RPE
+│
+├── 📁 Backend
+├── 📁 Frontend
+├── 📁 Database
+├── 📁 Documentation
+├── 📁 Tests
+├── 📁 Reports
+└── README.md
+```
+
+Documentación:
+
+* Manual de instalación.
+* Manual de usuario.
+* Manual administrativo.
+* Documentación API.
+* Estructura de base de datos.
+* Manual de respaldo.
+* Manual de recuperación.
+* Requisitos del servidor.
+
+---
+
+# 64. REQUISITO ESPECIAL DEL CLIENTE
+
+El cliente solicita que el sistema **no sea desarrollado como un proyecto desechable**, sino como una plataforma que pueda evolucionar durante los próximos años.
+
+Por lo tanto, el desarrollador deberá evitar:
+
+* Código duplicado.
+* Contraseñas dentro del código.
+* Consultas SQL desorganizadas.
+* Dependencias innecesarias.
+* Datos quemados directamente en la interfaz.
+* Funciones gigantes.
+* Nombres ambiguos.
+* Arquitectura difícil de mantener.
+
+---
+
+# 65. VISIÓN FUTURA
+
+El sistema deberá quedar preparado para futuras versiones:
+
+### RPE 2.0
+
+* Aplicación móvil.
+* Notificaciones push.
+* Control biométrico.
+* Integración bancaria.
+* Facturación electrónica.
+* Inteligencia empresarial.
+* Multiempresa.
+* Portal del empleado.
+
+### RPE 3.0
+
+* Aplicación Android/iOS.
+* Portal del cliente.
+* Portal del proveedor.
+* Automatización avanzada.
+* Integraciones externas.
+* API pública.
+
+---
+
+# 66. REQUISITO FINAL
+
+El producto final deberá sentirse como un **ERP empresarial real**, no como un proyecto académico.
+
+El usuario deberá poder entrar al sistema y sentir que está utilizando una plataforma comercial profesional.
+
+La prioridad será:
+
+**Seguridad → estabilidad → facilidad de uso → rendimiento → escalabilidad → diseño.**
+
+---
+
+## TU PAPEL COMO DESARROLLADOR
+
+A partir de este momento, imaginemos que **yo soy Grupo Nova Empresarial y vos sos el desarrollador contratado**.
+
+Yo no te voy a decir cómo programarlo.
+
+Te voy a entregar únicamente los requerimientos del negocio.
+
+Vos tendrás que decidir:
+
+* Arquitectura.
+* Lenguaje: C·#
+* Framework.
+* Base de datos. NTITY
+* Estructura de carpetas. La mas clara con carpetas y archivos en español
+* Diseño técnico.
+* API.
+* Seguridad.
+* Relaciones.
+* Interfaces.
+* Implementación.
+* Pruebas.

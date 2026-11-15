@@ -1,0 +1,109 @@
+@using RPE.Web.Modelos.Enumerados
+@model PaginaResultado<UsuarioVista>
+@{
+    ViewData["TituloPagina"] = "Usuarios";
+    var estado = ViewBag.Estado as int?;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Usuarios</h1>
+    @if (await Html.PuedeAsync("usuarios.crear"))
+    {
+        <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-circle me-1"></i>Nuevo usuario</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-4">
+        <input type="search" name="busqueda" value="@Model.Busqueda" class="form-control" placeholder="Buscar por nombre, usuario o correo..." />
+    </div>
+    <div class="col-md-3">
+        <select name="estado" class="form-select">
+            <option value="">Todos los estados</option>
+            <option value="1" selected="@(estado == 1)">Activos</option>
+            <option value="2" selected="@(estado == 2)">Inactivos / bloqueados</option>
+        </select>
+    </div>
+    <div class="col-md-auto">
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
+        <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-counterclockwise"></i></a>
+    </div>
+</form>
+
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-cuerpo table-responsive">
+        <table class="table rpe-tabla mb-0">
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Último acceso</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Lista.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">No se encontraron usuarios.</td></tr>
+                }
+                @foreach (var u in Model.Lista)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@u.NombreCompleto</div>
+                            <small class="text-muted">@@@u.NombreUsuario</small>
+                            @if (u.EsSuperadministrador)
+                            {
+                                <span class="badge text-bg-dark ms-1">Superadmin</span>
+                            }
+                        </td>
+                        <td>@u.Correo</td>
+                        <td>@(u.Rol ?? "-")</td>
+                        <td>@(u.UltimoAcceso?.ToString("dd/MM/yyyy hh:mm") ?? "Nunca")</td>
+                        <td>
+                            @if (!u.Activo)
+                            {
+                                <span class="badge text-bg-secondary">Inactivo</span>
+                            }
+                            else if (u.EstaBloqueado)
+                            {
+                                <span class="badge text-bg-danger">Bloqueado</span>
+                            }
+                            else if (u.DebeCambiarContrasena)
+                            {
+                                <span class="badge text-bg-warning">Cambiar clave</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-success">Activo</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group">
+                                @if (await Html.PuedeAsync("usuarios.editar"))
+                                {
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@u.Id" title="Editar"><i class="bi bi-pencil"></i></a>
+                                    @if (!u.EsSuperadministrador)
+                                    {
+                                        <form method="post" asp-action="CambiarEstado" asp-route-id="@u.Id" asp-route-activo="@(!u.Activo)">
+                                            <button type="submit" class="btn btn-sm btn-outline-@(u.Activo ? "danger" : "success")" title="@(u.Activo ? "Desactivar" : "Activar")">
+                                                <i class="bi @(u.Activo ? "bi-slash-circle" : "bi-check-circle")"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" asp-action="ReiniciarContrasena" asp-route-id="@u.Id" onsubmit="return confirm('¿Reiniciar la contraseña de este usuario?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-warning" title="Reiniciar contraseña"><i class="bi bi-key"></i></button>
+                                        </form>
+                                    }
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="Components/_Paginacion" model="Model" />

@@ -1,0 +1,212 @@
+@using RPE.Web.Controllers
+@using RPE.Web.Seguridad
+@inject IPermisoServicio PermisoServicioVista
+@inject IServicioContextoUsuario ContextoVista
+@model PanelResumen
+@{
+    ViewData["TituloPagina"] = "Dashboard";
+    var simbolo = ViewBag.Simbolo as string ?? "$";
+    var puedeVender = await PermisoServicioVista.TieneAlgunPermisoAsync(ContextoVista.UsuarioId, new[] { "ventas.crear" });
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-0">Hola, bienvenido de nuevo</h1>
+        <span class="text-muted" style="font-size: 0.85rem;">Resumen general de la empresa @ViewBag.Empresa.Nombre</span>
+    </div>
+    @if (puedeVender)
+    {
+        <a class="btn btn-primary" asp-controller="Pos" asp-action="Index"><i class="bi bi-plus-circle me-1"></i>Nueva venta</a>
+    }
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xxl-2">
+        <div class="rpe-widget">
+            <div class="rpe-widget-icono text-primary bg-primary bg-opacity-10"><i class="bi bi-cash-stack"></i></div>
+            <div>
+                <div class="rpe-widget-valor">@simbolo @Model.VentasHoy.ToString("N2")</div>
+                <div class="rpe-widget-etiqueta">Ventas de hoy (@Model.CantidadVentasHoy)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xxl-2">
+        <div class="rpe-widget">
+            <div class="rpe-widget-icono text-success bg-success bg-opacity-10"><i class="bi bi-bag-check"></i></div>
+            <div>
+                <div class="rpe-widget-valor">@simbolo @Model.ComprasHoy.ToString("N2")</div>
+                <div class="rpe-widget-etiqueta">Compras de hoy</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xxl-2">
+        <div class="rpe-widget">
+            <div class="rpe-widget-icono text-info bg-info bg-opacity-10"><i class="bi bi-box-seam"></i></div>
+            <div>
+                <div class="rpe-widget-valor">@Model.Productos.ToString("N0")</div>
+                <div class="rpe-widget-etiqueta">Productos activos</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xxl-2">
+        <a href="/Inventario" class="text-decoration-none">
+            <div class="rpe-widget">
+                <div class="rpe-widget-icono text-warning bg-warning bg-opacity-10"><i class="bi bi-exclamation-triangle"></i></div>
+                <div>
+                    <div class="rpe-widget-valor">@Model.StockBajo</div>
+                    <div class="rpe-widget-etiqueta">Stock bajo / crítico</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xxl-2">
+        <a href="/Empleados" class="text-decoration-none">
+            <div class="rpe-widget">
+                <div class="rpe-widget-icono text-secondary bg-secondary bg-opacity-10"><i class="bi bi-people"></i></div>
+                <div>
+                    <div class="rpe-widget-valor">@Model.EmpleadosActivos</div>
+                    <div class="rpe-widget-etiqueta">Empleados activos</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xxl-2">
+        <a href="/Clientes" class="text-decoration-none">
+            <div class="rpe-widget">
+                <div class="rpe-widget-icono text-danger bg-danger bg-opacity-10"><i class="bi bi-person-vcard"></i></div>
+                <div>
+                    <div class="rpe-widget-valor">@Model.Clientes.ToString("N0")</div>
+                    <div class="rpe-widget-etiqueta">Clientes activos</div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="rpe-tarjeta">
+            <div class="rpe-tarjeta-titulo">
+                <span><i class="bi bi-bar-chart me-1"></i> Ventas últimos 7 días</span>
+            </div>
+            <div class="rpe-tarjeta-cuerpo">
+                <canvas id="graficoVentas" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="rpe-tarjeta">
+            <div class="rpe-tarjeta-titulo"><span><i class="bi bi-bell me-1"></i> Alertas</span></div>
+            <div class="rpe-tarjeta-cuerpo">
+                @if (Model.Alertas.Count == 0)
+                {
+                    <p class="text-muted text-center mb-0"><i class="bi bi-check-circle text-success"></i> Sin alertas pendientes</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+                        @foreach (var alerta in Model.Alertas)
+                        {
+                            <li>
+                                <a href="@alerta.Enlace" class="d-flex gap-2 align-items-start text-decoration-none">
+                                    <span class="@(alerta.Tipo switch {
+                                        "critico" => "text-danger",
+                                        "bajo" => "text-warning",
+                                        "pendiente" => "text-primary",
+                                        "caja" => "text-info",
+                                        _ => "text-secondary" })">
+                                        <i class="bi bi-dot"></i>
+                                    </span>
+                                    <span class="small text-body">@alerta.Mensaje</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-lg-5">
+        <div class="rpe-tarjeta">
+            <div class="rpe-tarjeta-titulo"><span><i class="bi bi-pie-chart me-1"></i> Ventas por método de pago</span></div>
+            <div class="rpe-tarjeta-cuerpo">
+                <canvas id="graficoMetodos" height="180"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="rpe-tarjeta">
+            <div class="rpe-tarjeta-titulo"><span><i class="bi bi-trophy me-1"></i> Productos más vendidos</span></div>
+            <div class="rpe-tarjeta-cuerpo">
+                @if (Model.ProductosMasVendidos.Count == 0)
+                {
+                    <p class="text-muted mb-0">Aún no hay productos vendidos en la semana.</p>
+                }
+                else
+                {
+                    <table class="table rpe-tabla mb-0">
+                        <thead>
+                            <tr><th>Producto</th><th class="text-end">Cantidad</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.ProductosMasVendidos)
+                            {
+                                <tr>
+                                    <td>@item.Nombre</td>
+                                    <td class="text-end monto">@item.Cantidad.ToString("N0")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var etiquetas = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Ventas7Dias.Select(v => v.Fecha.ToString("dd/MM"))));
+            var valores = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Ventas7Dias.Select(v => v.Total)));
+
+            new Chart(document.getElementById("graficoVentas"), {
+                type: "bar",
+                data: {
+                    labels: etiquetas,
+                    datasets: [{
+                        label: "Ventas",
+                        data: valores,
+                        backgroundColor: "rgba(37, 99, 235, 0.15)",
+                        borderColor: "#1d4ed8",
+                        borderWidth: 2,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return "@simbolo" + v.toLocaleString(); } } } }
+                }
+            });
+
+            var metodos = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.VentasPorMetodoPago.Select(m => m.Metodo)));
+            var totales = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.VentasPorMetodoPago.Select(m => m.Total)));
+
+            new Chart(document.getElementById("graficoMetodos"), {
+                type: "doughnut",
+                data: {
+                    labels: metodos,
+                    datasets: [{
+                        data: totales,
+                        backgroundColor: ["#1d4ed8", "#0ea5e9", "#10b981", "#f59e0b"]
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,69 @@
+@model PaginaResultado<MovimientoVista>
+@{
+    ViewData["TituloPagina"] = "Movimientos de inventario";
+    var productoFiltro = ViewBag.ProductoFiltro as int?;
+    var tipoFiltro = ViewBag.TipoFiltro as int?;
+    var productos = ViewBag.Productos as List<Producto> ?? new();
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Movimientos de inventario</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Index">Existencias</a>
+        @if (await Html.PuedeAsync("inventario.ajustar"))
+        {
+            <a class="btn btn-primary" asp-action="Ajustar"><i class="bi bi-plus-minus me-1"></i>Ajustar stock</a>
+        }
+    </div>
+</div>
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-5">
+        <select name="productoId" class="form-select">
+            <option value="">Todos los productos</option>
+            @foreach (var p in productos)
+            {
+                <option value="@p.Id" selected="@(productoFiltro == p.Id)">@p.Nombre</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <select name="tipo" class="form-select">
+            <option value="">Todos los tipos</option>
+            @foreach (TipoMovimientoInventario t in Enum.GetValues<TipoMovimientoInventario>())
+            {
+                <option value="@((int)t)" selected="@(tipoFiltro == (int)t)">@t</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+    </div>
+</form>
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-cuerpo table-responsive">
+        <table class="table rpe-tabla mb-0">
+            <thead>
+                <tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th class="text-center">Cantidad</th><th class="text-end">Ex. posterior</th><th>Motivo</th><th>Documento</th><th>Usuario</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Lista.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">Sin movimientos.</td></tr>
+                }
+                @foreach (var m in Model.Lista)
+                {
+                    <tr>
+                        <td>@m.Fecha</td>
+                        <td><a class="text-decoration-none text-body fw-semibold" asp-controller="Productos" asp-action="Detalle" asp-route-id="@m.ProductoId">@m.Producto</a></td>
+                        <td><span class="badge text-bg-@((m.Tipo == TipoMovimientoInventario.Entrada || m.Tipo == TipoMovimientoInventario.Devolucion) ? "success" : "warning")">@m.Tipo</span></td>
+                        <td class="text-center fw-semibold">@m.Cantidad.ToString("N0")</td>
+                        <td class="text-end">@m.Posterior</td>
+                        <td class="small text-muted">@m.Motivo</td>
+                        <td>@m.DocumentoRelacionado</td>
+                        <td>@m.Usuario</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="Components/_Paginacion" model="Model" />

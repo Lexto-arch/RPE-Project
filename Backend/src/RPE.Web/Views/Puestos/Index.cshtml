@@ -1,0 +1,72 @@
+@model PaginaResultado<PuestoVista>
+@{
+    ViewData["TituloPagina"] = "Puestos";
+    var departamentoFiltro = ViewBag.DepartamentoFiltro as int?;
+    var departamentos = ViewBag.Departamentos as List<Departamento> ?? new();
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Puestos</h1>
+    @if (await Html.PuedeAsync("puestos.editar"))
+    {
+        <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-circle me-1"></i>Nuevo</a>
+    }
+</div>
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-4">
+        <input type="search" name="busqueda" value="@Model.Busqueda" class="form-control" placeholder="Buscar..." />
+    </div>
+    <div class="col-md-3">
+        <select name="departamentoId" class="form-select">
+            <option value="">Todos los departamentos</option>
+            @foreach (var d in departamentos)
+            {
+                <option value="@d.Id" selected="@(departamentoFiltro == d.Id)">@d.Nombre</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+        <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-counterclockwise"></i></a>
+    </div>
+</form>
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-cuerpo table-responsive">
+        <table class="table rpe-tabla mb-0">
+            <thead>
+                <tr><th>Código</th><th>Nombre</th><th>Departamento</th><th class="text-end">Rango salarial</th><th class="text-center">Empleados</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Lista.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Sin registros.</td></tr>
+                }
+                @foreach (var p in Model.Lista)
+                {
+                    <tr>
+                        <td class="fw-semibold">@p.Codigo</td>
+                        <td>@p.Nombre</td>
+                        <td>@p.Departamento</td>
+                        <td class="text-end">@(p.SalarioMinimo.ToString("N2")) - @(p.SalarioMaximo.ToString("N2"))</td>
+                        <td class="text-center">@p.CantidadEmpleados</td>
+                        <td>
+                            @if (p.Activo) { <span class="badge text-bg-success">Activo</span> }
+                            else { <span class="badge text-bg-secondary">Inactivo</span> }
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group">
+                                @if (await Html.PuedeAsync("puestos.editar"))
+                                {
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@p.Id"><i class="bi bi-pencil"></i></a>
+                                    <form method="post" asp-action="CambiarEstado" asp-route-id="@p.Id" asp-route-activo="@(!p.Activo)">
+                                        <button class="btn btn-sm btn-outline-@(p.Activo ? "danger" : "success")"><i class="bi @(p.Activo ? "bi-slash-circle" : "bi-check-circle")"></i></button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="Components/_Paginacion" model="Model" />

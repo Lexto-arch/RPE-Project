@@ -1,0 +1,53 @@
+@model SucursalForm
+<div class="modal fade" id="modalSucursal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" id="formSucursal" asp-action="CrearSucursal">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tituloSucursal">Nueva sucursal</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="sucursalId" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+                    <div class="row g-3">
+                        <div class="col-5">
+                            <label class="form-label" asp-for="Codigo"></label>
+                            <input class="form-control" id="sucursalCodigo" asp-for="Codigo" />
+                        </div>
+                        <div class="col-7">
+                            <label class="form-label" asp-for="Nombre"></label>
+                            <input class="form-control" id="sucursalNombre" asp-for="Nombre" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" asp-for="Direccion"></label>
+                            <input class="form-control" id="sucursalDireccion" asp-for="Direccion" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" asp-for="Telefono"></label>
+                            <input class="form-control" id="sucursalTelefono" asp-for="Telefono" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" asp-for="Correo"></label>
+                            <input class="form-control" id="sucursalCorreo" asp-for="Correo" type="email" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" asp-for="Responsable"></label>
+                            <input class="form-control" id="sucursalResponsable" asp-for="Responsable" />
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" id="sucursalPrincipal" asp-for="EsPrincipal" type="checkbox" />
+                                <label class="form-check-label" asp-for="EsPrincipal"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

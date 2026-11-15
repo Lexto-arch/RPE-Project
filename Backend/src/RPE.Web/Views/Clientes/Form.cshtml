@@ -1,0 +1,56 @@
+@model ClienteForm
+@{
+    ViewData["TituloPagina"] = Model.Id == 0 ? "Nuevo cliente" : "Editar cliente";
+}
+<div class="rpe-tarjeta" style="max-width: 640px;">
+    <div class="rpe-tarjeta-titulo"><span><i class="bi bi-person-plus me-1"></i> @(Model.Id == 0 ? "Nuevo cliente" : "Editar cliente")</span></div>
+    <div class="rpe-tarjeta-cuerpo">
+        <form method="post" asp-action="@(Model.Id == 0 ? "Crear" : "Editar")">
+            @Html.HiddenFor(m => m.Id)
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" asp-for="Codigo"></label>
+                    <input asp-for="Codigo" class="form-control" />
+                    <span asp-validation-for="Codigo" class="text-danger small"></span>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label" asp-for="Nombre"></label>
+                    <input asp-for="Nombre" class="form-control" />
+                    <span asp-validation-for="Nombre" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="row g-3 mt-0">
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="DuiNit">DUI / NIT</label>
+                    <input asp-for="DuiNit" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="TipoCliente">Tipo de cliente</label>
+                    <input asp-for="TipoCliente" class="form-control" list="tiposCliente" />
+                    <datalist id="tiposCliente">
+                        <option value="Consumidor Final"></option>
+                        <option value="Crédito Fiscal"></option>
+                        <option value="Exportación"></option>
+                    </datalist>
+                </div>
+            </div>
+            <div class="row g-3 mt-0">
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="Telefono"></label>
+                    <input asp-for="Telefono" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="Correo"></label>
+                    <input asp-for="Correo" class="form-control" />
+                </div>
+            </div>
+            <div class="mt-3 mb-3">
+                <label class="form-label" asp-for="Direccion"></label>
+                <textarea asp-for="Direccion" class="form-control" rows="2"></textarea>
+            </div>
+            <button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        </form>
+    </div>
+</div>

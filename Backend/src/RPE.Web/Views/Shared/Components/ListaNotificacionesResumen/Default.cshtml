@@ -1,0 +1,37 @@
+@{
+    var lista = Model as List<RPE.Web.Modelos.Entidades.Notificacion> ?? new List<RPE.Web.Modelos.Entidades.Notificacion>();
+}
+@if (lista.Count == 0)
+{
+    <div class="text-center text-muted py-4 small">
+        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+        No tiene notificaciones
+    </div>
+}
+else
+{
+    @foreach (var notificacion in lista)
+    {
+        <a class="dropdown-item rounded-3 mb-1 @(notificacion.Leida ? "" : "bg-light")" data-rpe-notificacion="@notificacion.Id"
+           href="@(string.IsNullOrEmpty(notificacion.Enlace) ? "#" : notificacion.Enlace)" style="white-space: normal;">
+            <div class="d-flex gap-2 align-items-start">
+                <span class="mt-1 fs-6 @(notificacion.Tipo.ToString() switch {
+                    "Alerta" => "text-warning",
+                    "Exito" => "text-success",
+                    "Error" => "text-danger",
+                    _ => "text-primary" })">
+                    <i class="bi @(notificacion.Tipo.ToString() switch {
+                        "Alerta" => "bi-exclamation-circle-fill",
+                        "Exito" => "bi-check-circle-fill",
+                        "Error" => "bi-x-circle-fill",
+                        _ => "bi-info-circle-fill" })"></i>
+                </span>
+                <span>
+                    <span class="d-block fw-semibold" style="font-size: 0.8rem;">@notificacion.Titulo</span>
+                    <span class="d-block text-muted" style="font-size: 0.75rem;">@notificacion.Mensaje</span>
+                    <span class="d-block text-muted" style="font-size: 0.68rem;">@notificacion.FechaCreacion.ToString("dd/MM/yyyy hh:mm tt")</span>
+                </span>
+            </div>
+        </a>
+    }
+}

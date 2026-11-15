@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RPE.Escritorio/RPE.Escritorio.csproj" />
+    <Project Path="src/RPE.Negocio/RPE.Negocio.csproj" />
+    <Project Path="src/RPE.Web/RPE.Web.csproj" />
+  </Folder>
+  <Project Path="../Tests/RPE.Tests/RPE.Tests.csproj" />
+</Solution>

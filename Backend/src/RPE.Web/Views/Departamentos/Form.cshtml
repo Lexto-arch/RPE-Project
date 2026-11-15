@@ -1,0 +1,29 @@
+@model DepartamentoForm
+@{
+    ViewData["TituloPagina"] = Model.Id == 0 ? "Nuevo departamento" : "Editar departamento";
+}
+<div class="rpe-tarjeta" style="max-width: 640px;">
+    <div class="rpe-tarjeta-titulo"><span><i class="bi bi-diagram-3 me-1"></i> @(Model.Id == 0 ? "Nuevo departamento" : "Editar departamento")</span></div>
+    <div class="rpe-tarjeta-cuerpo">
+        <form method="post" asp-action="@(Model.Id == 0 ? "Crear" : "Editar")">
+            @if (Model.Id != 0) { <input type="hidden" asp-for="Id" /> }
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Codigo"></label>
+                <input asp-for="Codigo" class="form-control" />
+                <span asp-validation-for="Codigo" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Nombre"></label>
+                <input asp-for="Nombre" class="form-control" />
+                <span asp-validation-for="Nombre" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Descripcion"></label>
+                <textarea asp-for="Descripcion" class="form-control" rows="3"></textarea>
+            </div>
+            <button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        </form>
+    </div>
+</div>

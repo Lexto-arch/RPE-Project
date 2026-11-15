@@ -1,0 +1,121 @@
+@model PaginaResultado<AsistenciaVista>
+@{
+    ViewData["TituloPagina"] = "Asistencia";
+    var dia = (DateOnly)ViewBag.Dia;
+    var empleados = ViewBag.Empleados as List<Empleado> ?? new();
+    var departamentoFiltro = ViewBag.DepartamentoFiltro as int?;
+    var departamentos = ViewBag.Departamentos as List<Departamento> ?? new();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Asistencia</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Resumen"><i class="bi bi-file-earmark-bar-graph me-1"></i>Resumen</a>
+    </div>
+</div>
+
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Fecha</label>
+        <input type="date" class="form-control" name="fecha" value="@dia.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Departamento</label>
+        <select name="departamentoId" class="form-select">
+            <option value="">Todos</option>
+            @foreach (var d in departamentos)
+            {
+                <option value="@d.Id" selected="@(departamentoFiltro == d.Id)">@d.Nombre</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-primary mt-1" type="submit"><i class="bi bi-search"></i></button>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <div class="rpe-tarjeta">
+            <div class="rpe-tarjeta-titulo"><span><i class="bi bi-box-arrow-in-right me-1"></i> Marcaje rápido por PIN</span></div>
+            <div class="rpe-tarjeta-cuerpo">
+                <form method="post" asp-action="MarcarPin" class="d-flex gap-2">
+                    <input name="pin" class="form-control" placeholder="Ingrese el PIN del empleado" required />
+                    <button class="btn btn-primary"><i class="bi bi-fingerprint me-1"></i>Marcar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="rpe-tarjeta">
+            <div class="rpe-tarjeta-titulo"><span><i class="bi bi-person-plus me-1"></i> Marcaje manual</span></div>
+            <div class="rpe-tarjeta-cuerpo">
+                <form method="post" asp-action="RegistrarMarca" class="row g-2">
+                    <div class="col-7">
+                        <select name="empleadoId" class="form-select" required>
+                            <option value="">-- Empleado sin marcar hoy --</option>
+                            @foreach (var e in empleados)
+                            {
+                                <option value="@e.Id">@e.Nombres @e.Apellidos</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-5">
+                        <select name="tipo" class="form-select">
+                            <option value="entrada">Entrada</option>
+                            <option value="salida">Salida</option>
+                            <option value="entrada_almuerzo">Entrada almuerzo</option>
+                            <option value="salida_almuerzo">Salida almuerzo</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-outline-primary btn-sm"><i class="bi bi-check-lg me-1"></i>Registrar marcaje</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-titulo"><span><i class="bi bi-calendar-day me-1"></i> Marcajes del @dia.ToString("dd/MM/yyyy")</span></div>
+    <div class="rpe-tarjeta-cuerpo table-responsive">
+        <table class="table rpe-tabla mb-0">
+            <thead>
+                <tr>
+                    <th>Empleado</th><th>Departamento</th><th>Entrada</th><th>Salida</th><th>Entr. almuerzo</th><th>Sal. almuerzo</th><th class="text-end">Horas</th><th>Retraso</th><th>Método</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Lista.Count == 0)
+                {
+                    <tr><td colspan="9" class="text-center text-muted py-4">Sin marcajes para esta fecha.</td></tr>
+                }
+                @foreach (var a in Model.Lista)
+                {
+                    <tr>
+                        <td>
+                            <a class="text-decoration-none text-body fw-semibold" asp-controller="Empleados" asp-action="Detalle" asp-route-id="@a.EmpleadoId">@a.Empleado</a>
+                            @if (a.Metodo == "PIN") { <span class="badge text-bg-secondary">PIN</span> }
+                        </td>
+                        <td class="small">@a.Departamento</td>
+                        <td>@(a.Entrada?.ToString("hh:mm tt") ?? "-")</td>
+                        <td>@(a.Salida?.ToString("hh:mm tt") ?? "-")</td>
+                        <td>@(a.EntradaAlmuerzo?.ToString("hh:mm") ?? "-")</td>
+                        <td>@(a.SalidaAlmuerzo?.ToString("hh:mm") ?? "-")</td>
+                        <td class="text-end monto">@a.HorasTrabajadas.ToString("N2")</td>
+                        <td>
+                            @if (a.MinutosRetraso > 0)
+                            {
+                                <span class="badge text-bg-warning">@a.MinutosRetraso min</span>
+                            }
+                            else { <span class="text-muted">-</span> }
+                        </td>
+                        <td class="small">@a.Metodo</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="Components/_Paginacion" model="Model" />

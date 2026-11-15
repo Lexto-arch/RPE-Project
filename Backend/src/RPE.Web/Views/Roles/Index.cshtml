@@ -1,0 +1,82 @@
+@model PaginaResultado<RolVista>
+@{
+    ViewData["TituloPagina"] = "Roles";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Roles y permisos</h1>
+    @if (await Html.PuedeAsync("roles.editar"))
+    {
+        <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-circle me-1"></i>Nuevo rol</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-4">
+        <input type="search" name="busqueda" value="@Model.Busqueda" class="form-control" placeholder="Buscar rol..." />
+    </div>
+    <div class="col-md-auto">
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
+        <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-counterclockwise"></i></a>
+    </div>
+</form>
+
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-cuerpo table-responsive">
+        <table class="table rpe-tabla mb-0">
+            <thead>
+                <tr>
+                    <th>Rol</th>
+                    <th>Descripción</th>
+                    <th class="text-center">Permisos</th>
+                    <th class="text-center">Usuarios</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Lista.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">No se encontraron roles.</td></tr>
+                }
+                @foreach (var r in Model.Lista)
+                {
+                    <tr>
+                        <td class="fw-semibold">
+                            @r.Nombre
+                            @if (r.EsSistema)
+                            {
+                                <span class="badge text-bg-dark ms-1">Sistema</span>
+                            }
+                        </td>
+                        <td>@r.Descripcion</td>
+                        <td class="text-center">@r.CantidadPermisos</td>
+                        <td class="text-center">@r.CantidadUsuarios</td>
+                        <td>
+                            @if (r.Activo) { <span class="badge text-bg-success">Activo</span> }
+                            else { <span class="badge text-bg-secondary">Inactivo</span> }
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group">
+                                @if (await Html.PuedeAsync("roles.editar"))
+                                {
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@r.Id" title="Editar permisos"><i class="bi bi-pencil"></i></a>
+                                    @if (!r.EsSistema)
+                                    {
+                                        <form method="post" asp-action="CambiarEstado" asp-route-id="@r.Id" asp-route-activo="@(!r.Activo)">
+                                            <button type="submit" class="btn btn-sm btn-outline-@(r.Activo ? "danger" : "success")" title="@(r.Activo ? "Desactivar" : "Activar")">
+                                                <i class="bi @(r.Activo ? "bi-slash-circle" : "bi-check-circle")"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="Components/_Paginacion" model="Model" />

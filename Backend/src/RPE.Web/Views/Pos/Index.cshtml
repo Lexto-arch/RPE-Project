@@ -1,0 +1,229 @@
+@model PaginaResultado<dynamic>
+@{
+    ViewData["TituloPagina"] = "Punto de venta";
+    var busqueda = ViewBag.Busqueda as string ?? "";
+    var categoriaFiltro = ViewBag.CategoriaFiltro as int? ?? 0;
+    var categorias = ViewBag.Categorias as List<Categoria> ?? new();
+    var clientes = ViewBag.Clientes as List<Cliente> ?? new();
+    var impuesto = (ViewBag.ConfigImpuesto as string ?? "15").Replace(',', '.');
+}
+<div class="row g-3">
+    <div class="col-lg-8">
+        <form method="get" class="row g-2 mb-3 align-items-center">
+            <div class="col-md-6">
+                <input name="busqueda" value="@busqueda" class="form-control" placeholder="Buscar por nombre, código o barra" />
+            </div>
+            <div class="col-md-4">
+                <select name="categoriaId" class="form-select" onchange="this.form.submit()">
+                    <option value="0">Todas las categorías</option>
+                    @foreach (var c in categorias)
+                    {
+                        <option value="@c.Id" selected="@(categoriaFiltro == c.Id)">@c.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+            </div>
+        </form>
+        <div class="row g-2">
+            @foreach (var p in Model.Lista)
+            {
+                <div class="col-6 col-md-4 col-xl-3">
+                    <div class="card product-card h-100" data-id="@p.Id" data-nombre="@p.Nombre" data-precio="@p.PrecioVenta" data-existencia="@p.Existencia" style="cursor:pointer;" onclick="agregarAlCarrito(this)">
+                        <div class="card-body p-2">
+                            <div class="small text-muted">@p.Codigo</div>
+                            <div class="fw-semibold small" style="min-height:2.4em;">@p.Nombre</div>
+                            <div class="d-flex justify-content-between align-items-center mt-1">
+                                <span class="fw-bold">@p.PrecioVenta.ToString("N2")</span>
+                                @if (p.Existencia <= 0)
+                                {
+                                    <span class="badge text-bg-danger">Sin stock</span>
+                                }
+                                else if (p.Existencia <= p.StockMinimo)
+                                {
+                                    <span class="badge text-bg-warning">@p.Existencia</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-secondary">@p.Existencia @p.Unidad</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (Model.Lista.Count == 0)
+            {
+                <div class="col-12"><p class="text-muted text-center py-4">Sin productos.</p></div>
+            }
+        </div>
+        <div class="mt-3">
+            <partial name="Components/_Paginacion" model="Model" />
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="rpe-tarjeta position-sticky" style="top: 80px;">
+            <div class="rpe-tarjeta-titulo"><span><i class="bi bi-cart3 me-1"></i> Carrito</span></div>
+            <div class="rpe-tarjeta-cuerpo">
+                <div class="mb-2">
+                    <label class="form-label small">Cliente</label>
+                    <select id="posCliente" class="form-select form-select-sm">
+                        <option value="">Consumidor Final</option>
+                        @foreach (var c in clientes)
+                        {
+                            <option value="@c.Id">@c.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm rpe-tabla mb-2" id="tablaCarrito">
+                        <thead><tr><th>Producto</th><th class="text-center">Cant.</th><th class="text-end">Subtotal</th><th></th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="small d-flex justify-content-between"><span>Subtotal</span><strong id="resSubtotal">0.00</strong></div>
+                <div class="small d-flex justify-content-between"><span>Impuesto (@impuesto%)</span><strong id="resImpuesto">0.00</strong></div>
+                <div class="fs-5 d-flex justify-content-between fw-bold"><span>Total</span><span id="resTotal">0.00</span></div>
+                <button class="btn btn-success w-100 mt-3" onclick="abrirCobro()"><i class="bi bi-cash-coin me-1"></i>Cobrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalCobro" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Cobrar venta</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label class="form-label small">Método de pago</label>
+                        <select id="posMetodo" class="form-select">
+                            <option value="1">Efectivo</option>
+                            <option value="2">Tarjeta</option>
+                            <option value="3">Transferencia</option>
+                            <option value="4">Otro</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">Descuento</label>
+                        <input id="posDescuento" type="number" class="form-control" value="0" min="0" step="0.01" oninput="calcularTotal()" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small">Efectivo recibido</label>
+                        <input id="posEfectivo" type="number" class="form-control" value="0" min="0" step="0.01" oninput="calcularTotal()" />
+                        <div id="posCambio" class="small text-success mt-1"></div>
+                    </div>
+                </div>
+                <div class="alert alert-light border d-flex justify-content-between align-items-center mt-3 mb-0">
+                    <span class="fw-bold">Total a cobrar</span><span class="fs-4 fw-bold" id="modalTotal">0.00</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button class="btn btn-success" id="btnConfirmar" onclick="confirmarVenta()"><i class="bi bi-check2-circle me-1"></i>Confirmar venta</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        const IMPUESTO = parseFloat('@impuesto') || 15;
+        let carrito = [];
+
+        function agregarAlCarrito(el) {
+            const id = +el.dataset.id;
+            const fila = carrito.find(c => c.productoId === id);
+            const max = parseFloat(el.dataset.existencia);
+            if (fila) {
+                if (fila.cantidad + 1 > max && max > 0) { alert('No hay más existencias.'); return; }
+                fila.cantidad++;
+            } else {
+                if (max <= 0) { alert('Producto sin existencias.'); return; }
+                carrito.push({ productoId: id, nombre: el.dataset.nombre, precio: parseFloat(el.dataset.precio), cantidad: 1 });
+            }
+            renderizarCarrito();
+        }
+
+        function renderizarCarrito() {
+            const tbody = document.querySelector('#tablaCarrito tbody');
+            tbody.innerHTML = '';
+            carrito.forEach((c, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = '<td class="small">' + c.nombre + '</td>' +
+                    '<td style="width:70px;"><input type="number" class="form-control form-control-sm text-center" value="' + c.cantidad + '" min="1" onchange="cambiarCantidad(' + i + ',this.value)" /></td>' +
+                    '<td class="text-end small fw-semibold">' + (c.precio * c.cantidad).toLocaleString('es', { minimumFractionDigits: 2 }) + '</td>' +
+                    '<td><button class="btn btn-sm btn-outline-danger" onclick="quitarDelCarrito(' + i + ')"><i class="bi bi-trash"></i></button></td>';
+                tbody.appendChild(tr);
+            });
+            calcularTotal();
+        }
+
+        function cambiarCantidad(i, v) {
+            carrito[i].cantidad = Math.max(1, +v || 1);
+            renderizarCarrito();
+        }
+
+        function quitarDelCarrito(i) {
+            carrito.splice(i, 1);
+            renderizarCarrito();
+        }
+
+        function calcularTotal() {
+            let sub = carrito.reduce((s, c) => s + c.precio * c.cantidad, 0);
+            const desc = parseFloat(document.getElementById('posDescuento').value || '0') || 0;
+            const imp = sub * IMPUESTO / 100;
+            const total = sub - desc + imp;
+            document.getElementById('resSubtotal').textContent = sub.toLocaleString('es', { minimumFractionDigits: 2 });
+            document.getElementById('resImpuesto').textContent = imp.toLocaleString('es', { minimumFractionDigits: 2 });
+            document.getElementById('resTotal').textContent = total.toLocaleString('es', { minimumFractionDigits: 2 });
+            document.getElementById('modalTotal').textContent = total.toLocaleString('es', { minimumFractionDigits: 2 });
+            const efectivo = parseFloat(document.getElementById('posEfectivo').value || '0') || 0;
+            const cambio = document.getElementById('posCambio');
+            if (efectivo > 0) {
+                cambio.textContent = 'Cambio: ' + (Math.max(0, efectivo - total)).toLocaleString('es', { minimumFractionDigits: 2 });
+            } else cambio.textContent = '';
+        }
+
+        function abrirCobro() {
+            if (carrito.length === 0) { alert('El carrito está vacío.'); return; }
+            const modal = new bootstrap.Modal(document.getElementById('modalCobro'));
+            modal.show();
+        }
+
+        async function confirmarVenta() {
+            if (carrito.length === 0) return;
+            const btn = document.getElementById('btnConfirmar');
+            btn.disabled = true;
+            try {
+                const total = parseFloat(document.getElementById('resTotal').textContent.replace(/\./g, '').replace(',', '.')) || 0;
+                const res = await fetch('@Url.Action("CrearVenta")', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        clienteId: document.getElementById('posCliente').value || null,
+                        metodoPago: +document.getElementById('posMetodo').value,
+                        descuento: parseFloat(document.getElementById('posDescuento').value || '0') || 0,
+                        efectivoRecibido: parseFloat(document.getElementById('posEfectivo').value || '0') || 0,
+                        total: total,
+                        items: carrito.map(c => ({ productoId: c.productoId, cantidad: c.cantidad, precioUnitario: c.precio }))
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.ok) {
+                    carrito = [];
+                    renderizarCarrito();
+                    bootstrap.Modal.getInstance(document.getElementById('modalCobro')).hide();
+                    location.href = '@Url.Action("Detalle", "Ventas")' + '/' + data.ventaId;
+                } else {
+                    alert(data.mensaje || 'Error al registrar la venta.');
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                alert('Error inesperado: ' + e);
+                btn.disabled = false;
+            }
+        }
+    </script>
+}

@@ -1,0 +1,39 @@
+@{
+    ViewData["TituloPagina"] = "Reportes";
+}
+<h1 class="h4 mb-3">Reportes</h1>
+<div class="row g-3">
+    <div class="col-md-4">
+        <a class="text-decoration-none text-body" asp-action="Ventas">
+            <div class="rpe-tarjeta h-100">
+                <div class="rpe-tarjeta-cuerpo">
+                    <div class="fs-2"><i class="bi bi-receipt text-primary"></i></div>
+                    <h5 class="mb-1">Ventas</h5>
+                    <div class="text-muted small">Resumen de ventas por período y método de pago. Exporta a Excel y PDF.</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a class="text-decoration-none text-body" asp-action="Inventario">
+            <div class="rpe-tarjeta h-100">
+                <div class="rpe-tarjeta-cuerpo">
+                    <div class="fs-2"><i class="bi bi-archive text-success"></i></div>
+                    <h5 class="mb-1">Inventario</h5>
+                    <div class="text-muted small">Existencias y valor del inventario. Exporta a Excel.</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a class="text-decoration-none text-body" asp-action="Rrhh">
+            <div class="rpe-tarjeta h-100">
+                <div class="rpe-tarjeta-cuerpo">
+                    <div class="fs-2"><i class="bi bi-people text-warning"></i></div>
+                    <h5 class="mb-1">Recursos Humanos</h5>
+                    <div class="text-muted small">Nómina activa y salarios por departamento.</div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>

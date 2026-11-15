@@ -1,0 +1,54 @@
+@model RolForm
+@{
+    ViewData["TituloPagina"] = "Nuevo rol";
+    var permisos = ViewBag.Permisos as List<Permiso> ?? new();
+}
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-titulo"><span><i class="bi bi-shield-plus me-1"></i> Nuevo rol</span></div>
+    <div class="rpe-tarjeta-cuerpo">
+        <form method="post" asp-action="Crear">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2 small"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="Nombre"></label>
+                    <input asp-for="Nombre" class="form-control" />
+                    <span asp-validation-for="Nombre" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="Descripcion"></label>
+                    <input asp-for="Descripcion" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input asp-for="Activo" class="form-check-input" type="checkbox" role="switch" />
+                        <label class="form-check-label" asp-for="Activo">Rol activo</label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Permisos del rol</label>
+                    <div class="border rounded-3 p-3 bg-light">
+                        @foreach (var grupo in permisos.GroupBy(p => p.Modulo))
+                        {
+                            <strong class="d-block mb-1 mt-2">@grupo.Key</strong>
+                            <div class="row">
+                                @foreach (var p in grupo)
+                                {
+                                    <div class="col-md-4 col-lg-3">
+                                        <label class="form-check small">
+                                            <input class="form-check-input" type="checkbox" name="PermisoIds" value="@p.Id" />
+                                            <span class="form-check-label" title="@p.Clave">@p.Nombre</span>
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

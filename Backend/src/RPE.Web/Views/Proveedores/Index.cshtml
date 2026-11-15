@@ -1,0 +1,53 @@
+@model PaginaResultado<ProveedorVista>
+@{
+    ViewData["TituloPagina"] = "Proveedores";
+    var busqueda = ViewBag.Busqueda as string ?? "";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Proveedores</h1>
+    @if (await Html.PuedeAsync("productos.editar"))
+    {
+        <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-circle me-1"></i>Nuevo proveedor</a>
+    }
+</div>
+<form method="get" class="d-flex gap-2 mb-3">
+    <input name="busqueda" value="@busqueda" class="form-control" placeholder="Buscar por empresa, NIT o contacto" style="max-width: 360px;" />
+    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+</form>
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-cuerpo table-responsive">
+        <table class="table rpe-tabla mb-0">
+            <thead>
+                <tr><th>Código</th><th>Empresa</th><th>Contacto</th><th>NIT</th><th>Teléfono</th><th class="text-center">Productos</th><th class="text-end">Acciones</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Lista.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Sin proveedores.</td></tr>
+                }
+                @foreach (var p in Model.Lista)
+                {
+                    <tr>
+                        <td class="text-muted">@p.Codigo</td>
+                        <td class="fw-semibold">@p.Empresa</td>
+                        <td>@p.Contacto</td>
+                        <td>@p.NIT</td>
+                        <td>@p.Telefono</td>
+                        <td class="text-center">@p.CantidadProductos</td>
+                        <td class="text-end">
+                            @if (await Html.PuedeAsync("productos.editar"))
+                            {
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@p.Id"><i class="bi bi-pencil"></i></a>
+                                <form method="post" asp-action="CambiarEstado" asp-route-id="@p.Id" class="d-inline" onsubmit="return confirm('¿Cambiar estado del proveedor?');">
+                                    <input type="hidden" name="activo" value="@(!p.Activo)" />
+                                    <button class="btn btn-sm btn-outline-@(p.Activo ? "warning" : "success")"><i class="bi bi-@(p.Activo ? "slash-circle" : "check-circle")"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="Components/_Paginacion" model="Model" />

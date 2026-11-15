@@ -1,0 +1,1 @@
+C:\Users\Usuario\Desktop\RPE\Backend\src\RPE.Escritorio\bin\Release\net10.0-windows\win-x64\publish\RPE.Escritorio.exe

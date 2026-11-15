@@ -1,0 +1,152 @@
+@model Empleado
+@{
+    ViewData["TituloPagina"] = Model.Nombres + " " + Model.Apellidos;
+    var salarioActual = ViewBag.SalarioActual as decimal? ?? 0;
+    var cambiosSalariales = ViewBag.CambiosSalariales as List<CambioSalarial> ?? new();
+    var cambiosPuesto = ViewBag.CambiosPuesto as List<CambioPuesto> ?? new();
+    var vacaciones = ViewBag.Vacaciones as List<SolicitudVacacion> ?? new();
+    var puestos = ViewBag.Puestos as List<Puesto> ?? new();
+    var departamentos = ViewBag.Departamentos as List<Departamento> ?? new();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h4 mb-0">@Model.Nombres @Model.Apellidos</h1>
+        <span class="text-muted">Código @Model.Codigo · DUI @Model.Dui</span>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        <span class="badge text-bg-@(Model.Estado switch {
+            EstadoEmpleado.Activo => "success",
+            EstadoEmpleado.Vacaciones => "info",
+            EstadoEmpleado.Suspendido => "warning",
+            EstadoEmpleado.Inactivo => "secondary",
+            _ => "dark" }) fs-6">@Model.Estado</span>
+        @if (await Html.PuedeAsync("empleados.editar"))
+        {
+            <a class="btn btn-outline-primary" asp-action="Editar" asp-route-id="@Model.Id"><i class="bi bi-pencil me-1"></i>Editar</a>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-5">
+        <div class="rpe-tarjeta mb-3">
+            <div class="rpe-tarjeta-titulo"><span><i class="bi bi-person-vcard me-1"></i> Información</span></div>
+            <div class="rpe-tarjeta-cuerpo">
+                <dl class="row mb-0">
+                    <dt class="col-5">Nacimiento</dt><dd class="col-7">@Model.FechaNacimiento.ToString("dd/MM/yyyy") (@Model.Genero)</dd>
+                    <dt class="col-5">Estado civil</dt><dd class="col-7">@Model.EstadoCivil</dd>
+                    <dt class="col-5">Teléfono</dt><dd class="col-7">@Model.Telefono</dd>
+                    <dt class="col-5">Correo</dt><dd class="col-7">@Model.Correo</dd>
+                    <dt class="col-5">Dirección</dt><dd class="col-7">@Model.Direccion</dd>
+                    <dt class="col-5">Emergencia</dt><dd class="col-7">@Model.ContactoEmergenciaNombre @if (!string.IsNullOrEmpty(Model.ContactoEmergenciaTelefono)) { <span>(@Model.ContactoEmergenciaTelefono)</span> }</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="rpe-tarjeta mb-3">
+            <div class="rpe-tarjeta-titulo"><span><i class="bi bi-briefcase me-1"></i> Laboral</span></div>
+            <div class="rpe-tarjeta-cuerpo">
+                <dl class="row mb-0">
+                    <dt class="col-5">Departamento</dt><dd class="col-7">@Model.Departamento?.Nombre</dd>
+                    <dt class="col-5">Puesto</dt><dd class="col-7">@Model.Puesto?.Nombre</dd>
+                    <dt class="col-5">Supervisor</dt><dd class="col-7">@(Model.Supervisor != null ? Model.Supervisor.Nombres + " " + Model.Supervisor.Apellidos : "-")</dd>
+                    <dt class="col-5">Contrato</dt><dd class="col-7">@Model.TipoContrato (@Model.Jornada)</dd>
+                    <dt class="col-5">Contratación</dt><dd class="col-7">@Model.FechaContratacion.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-5">Salario base</dt><dd class="col-7 fw-bold monto">@salarioActual.ToString("N2")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        @if (await Html.PuedeAsync("empleados.editar"))
+        {
+            <div class="rpe-tarjeta mb-3">
+                <div class="rpe-tarjeta-titulo"><span><i class="bi bi-graph-up me-1"></i> Registrar cambio salarial</span></div>
+                <div class="rpe-tarjeta-cuerpo">
+                    <form method="post" asp-action="RegistrarCambioSalarial" class="row g-2 align-items-end">
+                        <input type="hidden" name="Id" value="@Model.Id" />
+                        <div class="col-md-3">
+                            <label class="form-label">Nuevo salario</label>
+                            <input type="number" step="0.01" class="form-control" name="SalarioBase" value="@salarioActual" required />
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Motivo</label>
+                            <input class="form-control" name="MotivoCambioSalarial" placeholder="Ej. Aumento anual" />
+                        </div>
+                        <div class="col-auto">
+                            <button class="btn btn-primary btn-sm mb-1"><i class="bi bi-check-lg"></i></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+
+        <div class="rpe-tarjeta mb-3">
+            <div class="rpe-tarjeta-titulo"><span><i class="bi bi-clock-history me-1"></i> Historial salarial</span></div>
+            <div class="rpe-tarjeta-cuerpo table-responsive">
+                <table class="table rpe-tabla table-sm mb-0">
+                    <thead><tr><th>Fecha</th><th class="text-end">Anterior</th><th class="text-end">Nuevo</th><th>Motivo</th></tr></thead>
+                    <tbody>
+                        @if (cambiosSalariales.Count == 0)
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-3">Sin cambios registrados.</td></tr>
+                        }
+                        @foreach (var c in cambiosSalariales)
+                        {
+                            <tr><td>@c.Fecha.ToString("dd/MM/yyyy")</td><td class="text-end">@c.SalarioAnterior.ToString("N2")</td><td class="text-end fw-semibold">@c.SalarioNuevo.ToString("N2")</td><td class="small">@c.Motivo</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="rpe-tarjeta mb-3">
+            <div class="rpe-tarjeta-titulo"><span><i class="bi bi-arrow-repeat me-1"></i> Historial de puestos</span></div>
+            <div class="rpe-tarjeta-cuerpo table-responsive">
+                <table class="table rpe-tabla table-sm mb-0">
+                    <thead><tr><th>Fecha</th><th>Anterior</th><th>Nuevo</th><th>Motivo</th></tr></thead>
+                    <tbody>
+                        @if (cambiosPuesto.Count == 0)
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-3">Sin cambios registrados.</td></tr>
+                        }
+                        @foreach (var c in cambiosPuesto)
+                        {
+                            <tr>
+                                <td>@c.Fecha.ToString("dd/MM/yyyy")</td>
+                                <td class="small">@(c.PuestoAnterior?.Nombre ?? "-")</td>
+                                <td class="small fw-semibold">@(c.PuestoNuevo?.Nombre ?? "-")</td>
+                                <td class="small">@c.Motivo</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="rpe-tarjeta">
+            <div class="rpe-tarjeta-titulo"><span><i class="bi bi-sun me-1"></i> Vacaciones</span></div>
+            <div class="rpe-tarjeta-cuerpo table-responsive">
+                <table class="table rpe-tabla table-sm mb-0">
+                    <thead><tr><th>Período</th><th class="text-center">Días</th><th>Estado</th></tr></thead>
+                    <tbody>
+                        @if (vacaciones.Count == 0)
+                        {
+                            <tr><td colspan="3" class="text-center text-muted py-3">Sin solicitudes.</td></tr>
+                        }
+                        @foreach (var v in vacaciones)
+                        {
+                            <tr>
+                                <td>@v.FechaInicio.ToString("dd/MM/yyyy") - @v.FechaFin.ToString("dd/MM/yyyy")</td>
+                                <td class="text-center">@v.DiasSolicitados</td>
+                                <td><span class="badge text-bg-@(v.Estado switch { EstadoSolicitud.Aprobada => "success", EstadoSolicitud.Rechazada => "danger", EstadoSolicitud.Cancelada => "secondary", _ => "warning" })">@v.Estado</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

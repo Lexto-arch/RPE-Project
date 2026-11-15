@@ -1,0 +1,50 @@
+@model List<ResumenAsistencia>
+@{
+    ViewData["TituloPagina"] = "Resumen de asistencia";
+    var desde = (DateOnly)ViewBag.Desde;
+    var hasta = (DateOnly)ViewBag.Hasta;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Resumen de asistencia</h1>
+</div>
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Desde</label>
+        <input type="date" name="desde" class="form-control" value="@desde.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Hasta</label>
+        <input type="date" name="hasta" class="form-control" value="@hasta.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-primary mb-1" type="submit"><i class="bi bi-search"></i></button>
+    </div>
+</form>
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-titulo"><span><i class="bi bi-file-earmark-bar-graph me-1"></i> @desde.ToString("dd/MM/yyyy") - @hasta.ToString("dd/MM/yyyy")</span></div>
+    <div class="rpe-tarjeta-cuerpo table-responsive">
+        <table class="table rpe-tabla mb-0">
+            <thead>
+                <tr>
+                    <th>Empleado</th><th class="text-center">Días</th><th class="text-end">Horas</th><th class="text-end">Extras</th><th class="text-end">Retrasos (min)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">Sin registros en el período.</td></tr>
+                }
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@r.Empleado</td>
+                        <td class="text-center">@r.Dias</td>
+                        <td class="text-end">@r.Horas.ToString("N2")</td>
+                        <td class="text-end">@r.Extras.ToString("N2")</td>
+                        <td class="text-end">@r.RetrasosTotalMin</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,71 @@
+@model PaginaResultado<AuditoriaVista>
+@{
+    ViewData["TituloPagina"] = "Auditoría";
+    var modulos = ViewBag.Modulos as List<string> ?? new();
+    var usuarios = ViewBag.Usuarios as List<Usuario> ?? new();
+    var moduloFiltro = ViewBag.ModuloFiltro as string;
+    var usuarioFiltro = ViewBag.UsuarioFiltro as int?;
+    var desdeFiltro = ViewBag.DesdeFiltro as DateTime?;
+    var hastaFiltro = ViewBag.HastaFiltro as DateTime?;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Auditoría de operaciones</h1>
+    @if (await Html.PuedeAsync("auditoria.exportar"))
+    {
+        <a class="btn btn-outline-success btn-sm" asp-action="Excel"
+           asp-route-modulo="@moduloFiltro" asp-route-usuarioId="@usuarioFiltro"
+           asp-route-desde="@(desdeFiltro?.ToString("yyyy-MM-dd"))" asp-route-hasta="@(hastaFiltro?.ToString("yyyy-MM-dd"))">
+            <i class="bi bi-file-earmark-excel me-1"></i>Exportar Excel
+        </a>
+    }
+</div>
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-3">
+        <select name="modulo" class="form-select">
+            <option value="">Todos los módulos</option>
+            @foreach (var m in modulos)
+            {
+                <option value="@m" selected="@(moduloFiltro == m)">@m</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="usuarioId" class="form-select">
+            <option value="">Todos los usuarios</option>
+            @foreach (var u in usuarios)
+            {
+                <option value="@u.Id" selected="@(usuarioFiltro == u.Id)">@u.NombreUsuario</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2"><input type="date" name="desde" class="form-control" value="@(desdeFiltro?.ToString("yyyy-MM-dd"))" placeholder="Desde" /></div>
+    <div class="col-md-2"><input type="date" name="hasta" class="form-control" value="@(hastaFiltro?.ToString("yyyy-MM-dd"))" placeholder="Hasta" /></div>
+    <div class="col-auto"><button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button></div>
+</form>
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-cuerpo table-responsive">
+        <table class="table rpe-tabla mb-0">
+            <thead>
+                <tr><th style="width:130px;">Fecha</th><th>Usuario</th><th>Módulo</th><th>Acción</th><th>Detalle</th><th>IP</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Lista.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Sin registros.</td></tr>
+                }
+                @foreach (var a in Model.Lista)
+                {
+                    <tr>
+                        <td>@a.Fecha</td>
+                        <td class="fw-semibold">@a.Usuario</td>
+                        <td><span class="badge text-bg-secondary">@a.Modulo</span></td>
+                        <td>@a.Accion</td>
+                        <td class="small text-muted">@a.Detalle</td>
+                        <td>@a.IP</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="Components/_Paginacion" model="Model" />

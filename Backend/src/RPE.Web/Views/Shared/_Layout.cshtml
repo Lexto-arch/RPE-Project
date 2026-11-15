@@ -1,0 +1,91 @@
+﻿@using RPE.Web.Seguridad
+@using RPE.Web.Servicios
+@inject IServicioContextoUsuario ContextoUsuarioRPE
+@inject IServicioEmpresa ServicioEmpresaRPE
+@{
+    var empresa = ServicioEmpresaRPE.Obtener();
+    string controlador = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string tituloPagina = ViewData["TituloPagina"] as string ?? "";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(string.IsNullOrEmpty(tituloPagina) ? "RPE" : $"{tituloPagina} · RPE")</title>
+    <meta name="description" content="RPE - Sistema Integral de Gestión Empresarial" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.ico" />
+</head>
+<body>
+    <div class="rpe-pagina" id="rpe-pagina">
+        <!-- Barra lateral -->
+        <aside class="rpe-barralateral">
+            <div class="rpe-marca">
+                <div class="rpe-marca-logo">R</div>
+                <div class="rpe-marca-nombre">RPE<br /><span class="rpe-marca-sub">@empresa.Nombre</span></div>
+            </div>
+            @await Component.InvokeAsync("MenuLateral", new { controladorActual = controlador })
+            <div class="rpe-cuenta">
+                @if (User.Identity!.IsAuthenticated)
+                {
+                    <div class="rpe-cuenta-avatar">@(User.Identity.Name!.Substring(0, 1).ToUpper())</div>
+                    <div>
+                        <div class="rpe-cuenta-nombre">@User.FindFirst("NombreCompleto")?.Value</div>
+                        <div class="rpe-cuenta-rol">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</div>
+                    </div>
+                }
+            </div>
+        </aside>
+        <div class="rpe-mascara" data-rpe-tool="mascara"></div>
+
+        <!-- Contenido -->
+        <div class="rpe-contenido">
+            <header class="rpe-topbar">
+                <button class="btn-rpe-icono d-none d-lg-grid" type="button" data-rpe-tool="alternar" title="Alternar menú">
+                    <i class="bi bi-layout-sidebar-inset"></i>
+                </button>
+                <div class="rpe-topbar-titulo">
+                    @if (!string.IsNullOrEmpty(tituloPagina))
+                    {
+                        <span>@tituloPagina</span>
+                    }
+                    <span class="badge text-bg-light border" style="font-size: 0.65rem;">@DateTime.Now.ToString("dddd, dd 'de' MMMM yyyy").ToUpperInvariant()</span>
+                </div>
+                @await Component.InvokeAsync("BarraSuperior")
+            </header>
+
+            @if (TempData["Exito"] != null)
+            {
+                <div class="container-fluid px-4 mt-3">
+                    <div class="alert alert-exito d-flex justify-content-between align-items-center" data-rpe-autoocultar>
+                        <span><i class="bi bi-check-circle me-2"></i>@TempData["Exito"]</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="container-fluid px-4 mt-3">
+                    <div class="alert alert-error d-flex justify-content-between align-items-center" data-rpe-autoocultar>
+                        <span><i class="bi bi-exclamation-triangle me-2"></i>@TempData["Error"]</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
+                </div>
+            }
+
+            <main class="rpe-central">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,12 @@
+C:\Users\Usuario\Desktop\RPE\Backend\src\RPE.Negocio\bin\Release\net10.0\RPE.Negocio.deps.json
+C:\Users\Usuario\Desktop\RPE\Backend\src\RPE.Negocio\bin\Release\net10.0\RPE.Negocio.runtimeconfig.json
+C:\Users\Usuario\Desktop\RPE\Backend\src\RPE.Negocio\bin\Release\net10.0\RPE.Negocio.dll
+C:\Users\Usuario\Desktop\RPE\Backend\src\RPE.Negocio\obj\Release\net10.0\RPE.Negocio.csproj.AssemblyReference.cache
+C:\Users\Usuario\Desktop\RPE\Backend\src\RPE.Negocio\obj\Release\net10.0\RPE.Negocio.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Usuario\Desktop\RPE\Backend\src\RPE.Negocio\obj\Release\net10.0\RPE.Negocio.AssemblyInfoInputs.cache
+C:\Users\Usuario\Desktop\RPE\Backend\src\RPE.Negocio\obj\Release\net10.0\RPE.Negocio.AssemblyInfo.cs
+C:\Users\Usuario\Desktop\RPE\Backend\src\RPE.Negocio\obj\Release\net10.0\RPE.Negocio.csproj.CoreCompileInputs.cache
+C:\Users\Usuario\Desktop\RPE\Backend\src\RPE.Negocio\obj\Release\net10.0\RPE.Negocio.dll
+C:\Users\Usuario\Desktop\RPE\Backend\src\RPE.Negocio\obj\Release\net10.0\refint\RPE.Negocio.dll
+C:\Users\Usuario\Desktop\RPE\Backend\src\RPE.Negocio\obj\Release\net10.0\RPE.Negocio.genruntimeconfig.cache
+C:\Users\Usuario\Desktop\RPE\Backend\src\RPE.Negocio\obj\Release\net10.0\ref\RPE.Negocio.dll

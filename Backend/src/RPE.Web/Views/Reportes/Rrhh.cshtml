@@ -1,0 +1,46 @@
+@model List<Empleado>
+@{
+    ViewData["TituloPagina"] = "Reporte de Recursos Humanos";
+}
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="rpe-tarjeta h-100"><div class="rpe-tarjeta-cuerpo">
+            <div class="text-muted small">Empleados activos</div>
+            <div class="fs-3 fw-bold">@Model.Count</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="rpe-tarjeta h-100"><div class="rpe-tarjeta-cuerpo">
+            <div class="text-muted small">Nómina mensual</div>
+            <div class="fs-3 fw-bold">@(((decimal)ViewBag.TotalSalarios).ToString("N2"))</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="rpe-tarjeta h-100"><div class="rpe-tarjeta-cuerpo">
+            <div class="text-muted small">Salario promedio</div>
+            <div class="fs-3 fw-bold">@((Model.Count > 0 ? (decimal)ViewBag.TotalSalarios / Model.Count : 0).ToString("N2"))</div>
+        </div></div>
+    </div>
+</div>
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-cuerpo table-responsive">
+        <table class="table rpe-tabla mb-0">
+            <thead>
+                <tr><th>Código</th><th>Empleado</th><th>Departamento</th><th>Puesto</th><th>Contrato</th><th class="text-end">Salario</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td class="text-muted">@e.Codigo</td>
+                        <td class="fw-semibold">@e.Nombres @e.Apellidos</td>
+                        <td>@e.Departamento?.Nombre</td>
+                        <td>@e.Puesto?.Nombre</td>
+                        <td>@e.TipoContrato</td>
+                        <td class="text-end fw-semibold">@e.SalarioBase.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

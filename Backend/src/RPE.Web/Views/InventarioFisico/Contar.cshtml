@@ -1,0 +1,57 @@
+@model InventarioFisico
+@{
+    ViewData["TituloPagina"] = $"Contar {Model.Codigo}";
+    var detalles = ViewBag.Detalles as List<DetalleConteoVista> ?? new();
+}
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-titulo d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clipboard-check me-1"></i> Contando @Model.Codigo</span>
+        <span class="text-muted small">@detalles.Count productos · @Model.Fecha.ToString("dd/MM/yyyy HH:mm")</span>
+    </div>
+    <div class="rpe-tarjeta-cuerpo">
+        <form method="post" asp-action="GuardarConteo" asp-route-id="@Model.Id">
+            <div class="table-responsive">
+                <table class="table rpe-tabla mb-0">
+                    <thead>
+                        <tr><th>Producto</th><th class="text-end">En sistema</th><th class="text-center" style="width:160px;">Conteo físico</th><th class="text-end">Diferencia</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in detalles)
+                        {
+                            <tr>
+                                <td><span class="text-muted">@d.Codigo</span> · <span class="fw-semibold">@d.Nombre</span> <span class="badge text-bg-secondary">@d.Unidad</span></td>
+                                <td class="text-end" id="sis-@d.ProductoId">@d.CantidadSistema.ToString("N0")</td>
+                                <td>
+                                    <input type="number" class="form-control text-center cant-fisica" data-prod="@d.ProductoId"
+                                           data-sistema="@d.CantidadSistema" name="cantidades[@d.ProductoId]"
+                                           value="@d.CantidadFisica" step="0.01" min="0" />
+                                </td>
+                                <td class="text-end diff" id="dif-@d.ProductoId">0</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-3 d-flex gap-2">
+                <button class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Guardar conteo y aplicar diferencias</button>
+                <a class="btn btn-outline-danger" asp-action="Index">Volver sin completar</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        document.querySelectorAll('.cant-fisica').forEach(function (inp) {
+            inp.addEventListener('input', function () {
+                const sistema = parseFloat(inp.dataset.sistema || '0') || 0;
+                const fisica = parseFloat(inp.value || '0') || 0;
+                const dif = document.getElementById('dif-' + inp.dataset.prod);
+                const v = fisica - sistema;
+                dif.textContent = (v > 0 ? '+' : '') + v.toLocaleString('es');
+                dif.classList.toggle('text-danger', v !== 0);
+                keyup();
+            });
+        });
+        function keyup() { }
+    </script>
+}

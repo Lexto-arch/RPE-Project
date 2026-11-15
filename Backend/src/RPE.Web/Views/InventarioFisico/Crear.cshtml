@@ -1,0 +1,35 @@
+@model InventarioFisicoForm
+@{
+    ViewData["TituloPagina"] = "Nuevo conteo físico";
+    var categorias = ViewBag.Categorias as List<Categoria> ?? new();
+}
+<div class="rpe-tarjeta" style="max-width: 620px;">
+    <div class="rpe-tarjeta-titulo"><span><i class="bi bi-clipboard-check me-1"></i> Nuevo conteo físico</span></div>
+    <div class="rpe-tarjeta-cuerpo">
+        <form method="post" asp-action="Crear">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Codigo"></label>
+                <input asp-for="Codigo" class="form-control" />
+                <span asp-validation-for="Codigo" class="text-danger small"></span>
+                <div class="form-text">Se tomarán los productos de la categoría seleccionada con sus existencias actuales.</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="CategoriaId">Categoría</label>
+                <select asp-for="CategoriaId" class="form-select">
+                    <option value="0">Todas las categorías</option>
+                    @foreach (var c in categorias)
+                    {
+                        <option value="@c.Id">@c.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Observaciones"></label>
+                <textarea asp-for="Observaciones" class="form-control" rows="2"></textarea>
+            </div>
+            <button class="btn btn-primary"><i class="bi bi-clipboard2-check me-1"></i>Iniciar conteo</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,44 @@
+@model PermisoEmpleadoForm
+@{
+    ViewData["TituloPagina"] = "Nuevo permiso";
+    var empleados = ViewBag.Empleados as List<Empleado> ?? new();
+}
+<div class="rpe-tarjeta" style="max-width: 640px;">
+    <div class="rpe-tarjeta-titulo"><span><i class="bi bi-file-earmark-text me-1"></i> Nuevo permiso / ausencia</span></div>
+    <div class="rpe-tarjeta-cuerpo">
+        <form method="post" asp-action="Crear">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="EmpleadoId">Empleado</label>
+                <select asp-for="EmpleadoId" class="form-select">
+                    <option value="0">-- Seleccione --</option>
+                    @foreach (var e in empleados)
+                    {
+                        <option value="@e.Id">@e.Nombres @e.Apellidos</option>
+                    }
+                </select>
+                <span asp-validation-for="EmpleadoId" class="text-danger small"></span>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="Tipo"></label>
+                    <select asp-for="Tipo" class="form-select" asp-items="Html.GetEnumSelectList<TipoPermisoEmpleado>()"></select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" asp-for="Fecha"></label>
+                    <input asp-for="Fecha" class="form-control" type="date" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" asp-for="Hora">Hora (opcional)</label>
+                    <input asp-for="Hora" class="form-control" type="time" />
+                </div>
+            </div>
+            <div class="mt-3 mb-3">
+                <label class="form-label" asp-for="Motivo"></label>
+                <textarea asp-for="Motivo" class="form-control" rows="3"></textarea>
+            </div>
+            <button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Registrar</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        </form>
+    </div>
+</div>

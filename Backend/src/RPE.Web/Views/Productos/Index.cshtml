@@ -1,0 +1,88 @@
+@model PaginaResultado<ProductoVista>
+@{
+    ViewData["TituloPagina"] = "Productos";
+    var busqueda = ViewBag.Busqueda as string ?? "";
+    var categoriaFiltro = ViewBag.CategoriaFiltro as int?;
+    var marcaFiltro = ViewBag.MarcaFiltro as int?;
+    var categorias = ViewBag.Categorias as List<Categoria> ?? new();
+    var marcas = ViewBag.Marcas as List<Marca> ?? new();
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Productos</h1>
+    @if (await Html.PuedeAsync("productos.editar"))
+    {
+        <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-circle me-1"></i>Nuevo producto</a>
+    }
+</div>
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-4">
+        <input name="busqueda" value="@busqueda" class="form-control" placeholder="Buscar por código, nombre o barras" />
+    </div>
+    <div class="col-md-3">
+        <select name="categoriaId" class="form-select">
+            <option value="">Todas las categorías</option>
+            @foreach (var c in categorias)
+            {
+                <option value="@c.Id" selected="@(categoriaFiltro == c.Id)">@c.Nombre</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="marcaId" class="form-select">
+            <option value="">Todas las marcas</option>
+            @foreach (var m in marcas)
+            {
+                <option value="@m.Id" selected="@(marcaFiltro == m.Id)">@m.Nombre</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+    </div>
+</form>
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-cuerpo table-responsive">
+        <table class="table rpe-tabla mb-0">
+            <thead>
+                <tr><th>Código</th><th>Producto</th><th>Categoría</th><th class="text-end">Costo</th><th class="text-end">Precio</th><th class="text-center">Existencia</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Lista.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">Sin productos.</td></tr>
+                }
+                @foreach (var p in Model.Lista)
+                {
+                    <tr>
+                        <td class="text-muted">@p.Codigo</td>
+                        <td>
+                            <a class="text-decoration-none text-body fw-semibold" asp-action="Detalle" asp-route-id="@p.Id">@p.Nombre</a>
+                            @if (p.RequiereReponer)
+                            {
+                                <span class="badge text-bg-danger ms-1">Stock bajo</span>
+                            }
+                            <div class="small text-muted">@(p.Marca ?? "-")</div>
+                        </td>
+                        <td>@p.Categoria</td>
+                        <td class="text-end">@p.PrecioCompra.ToString("N2")</td>
+                        <td class="text-end fw-semibold">@p.PrecioVenta.ToString("N2")</td>
+                        <td class="text-center">@p.Existencia.ToString("N0") @p.UnidadMedida</td>
+                        <td><span class="badge text-bg-@(p.Activo ? "success" : "secondary")">@(p.Activo ? "Activo" : "Inactivo")</span></td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Detalle" asp-route-id="@p.Id"><i class="bi bi-eye"></i></a>
+                            @if (await Html.PuedeAsync("productos.editar"))
+                            {
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@p.Id"><i class="bi bi-pencil"></i></a>
+                                <form method="post" asp-action="CambiarEstado" asp-route-id="@p.Id" class="d-inline" onsubmit="return confirm('¿Cambiar estado?');">
+                                    <input type="hidden" name="activo" value="@(!p.Activo)" />
+                                    <button class="btn btn-sm btn-outline-@(p.Activo ? "warning" : "success")"><i class="bi bi-@(p.Activo ? "slash-circle" : "check-circle")"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="Components/_Paginacion" model="Model" />

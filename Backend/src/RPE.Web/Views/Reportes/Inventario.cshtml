@@ -1,0 +1,67 @@
+@model List<Producto>
+@{
+    ViewData["TituloPagina"] = "Reporte de inventario";
+    var valorTotal = Model.Sum(p => p.Existencia * p.PrecioCompra);
+    var unidades = Model.Sum(p => p.Existencia);
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Reporte de inventario</h1>
+    <div class="d-flex gap-2">
+        @if (await Html.PuedeAsync("reportes.exportar"))
+        {
+            <a class="btn btn-outline-success btn-sm" asp-action="InventarioExcel"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+        }
+    </div>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <div class="rpe-tarjeta h-100"><div class="rpe-tarjeta-cuerpo">
+            <div class="text-muted small">Productos activos</div>
+            <div class="fs-3 fw-bold">@Model.Count</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="rpe-tarjeta h-100"><div class="rpe-tarjeta-cuerpo">
+            <div class="text-muted small">Unidades</div>
+            <div class="fs-3 fw-bold">@unidades.ToString("N0")</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="rpe-tarjeta h-100"><div class="rpe-tarjeta-cuerpo">
+            <div class="text-muted small">Valor total</div>
+            <div class="fs-3 fw-bold">@valorTotal.ToString("N2")</div>
+        </div></div>
+    </div>
+</div>
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-cuerpo table-responsive">
+        <table class="table rpe-tabla mb-0">
+            <thead>
+                <tr><th>Código</th><th>Producto</th><th>Categoría</th><th class="text-center">Existencia</th><th class="text-end">Costo</th><th class="text-end">Valor</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="text-muted">@p.Codigo</td>
+                        <td class="fw-semibold">@p.Nombre</td>
+                        <td>@p.Categoria?.Nombre</td>
+                        <td class="text-center">@p.Existencia.ToString("N0") @p.UnidadMedida?.Simbolo</td>
+                        <td class="text-end">@p.PrecioCompra.ToString("N2")</td>
+                        <td class="text-end fw-semibold">@((p.Existencia * p.PrecioCompra).ToString("N2"))</td>
+                        <td>
+                            @if (p.Existencia <= p.StockMinimo)
+                            {
+                                <span class="badge text-bg-danger">Stock bajo</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-success">Ok</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

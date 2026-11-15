@@ -1,0 +1,39 @@
+@model AbrirCajaForm
+@{
+    ViewData["TituloPagina"] = "Abrir caja";
+    var sucursales = ViewBag.Sucursales as List<Sucursal> ?? new();
+}
+<div class="rpe-tarjeta" style="max-width: 620px;">
+    <div class="rpe-tarjeta-titulo"><span><i class="bi bi-cash-coin me-1"></i> Apertura de caja</span></div>
+    <div class="rpe-tarjeta-cuerpo">
+        <form method="post" asp-action="Abrir">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Codigo"></label>
+                <input asp-for="Codigo" class="form-control" />
+                <span asp-validation-for="Codigo" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="SucursalId">Sucursal</label>
+                <select asp-for="SucursalId" class="form-select">
+                    <option value="0">-- Seleccione --</option>
+                    @foreach (var s in sucursales)
+                    {
+                        <option value="@s.Id">@s.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="FondoInicial">Fondo inicial</label>
+                <input asp-for="FondoInicial" class="form-control" />
+                <span asp-validation-for="FondoInicial" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Observaciones"></label>
+                <textarea asp-for="Observaciones" class="form-control" rows="2"></textarea>
+            </div>
+            <button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Abrir caja</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        </form>
+    </div>
+</div>

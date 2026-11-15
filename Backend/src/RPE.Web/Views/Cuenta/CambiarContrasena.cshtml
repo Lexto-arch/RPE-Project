@@ -1,0 +1,40 @@
+@{
+    Layout = "_LayoutLogin";
+    ViewData["TituloPagina"] = "Cambiar contraseña";
+}
+<div class="rpe-login">
+    <div class="rpe-login-caja">
+        <div class="rpe-login-marca">
+            <div class="rpe-marca-logo"><i class="bi bi-key"></i></div>
+            <div>
+                <div class="fw-bold">Cambiar contraseña</div>
+                <div class="text-muted" style="font-size: 0.75rem;">Por su seguridad, ingrese una nueva contraseña.</div>
+            </div>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-error d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-exclamation-triangle"></i>
+                <span>@ViewBag.Error</span>
+            </div>
+        }
+
+        <form method="post" asp-action="CambiarContrasena" asp-controller="Cuenta">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label class="form-label" for="contrasenaActual">Contraseña actual</label>
+                <input type="password" class="form-control" id="contrasenaActual" name="contrasenaActual" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="nuevaContrasena">Nueva contraseña</label>
+                <input type="password" class="form-control" id="nuevaContrasena" name="nuevaContrasena" required minlength="8" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="confirmacion">Confirmar nueva contraseña</label>
+                <input type="password" class="form-control" id="confirmacion" name="confirmacion" required minlength="8" />
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Actualizar contraseña</button>
+        </form>
+    </div>
+</div>

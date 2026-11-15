@@ -1,0 +1,102 @@
+@model UsuarioForm
+@{
+    ViewData["TituloPagina"] = "Editar usuario";
+    var roles = ViewBag.RolesDisponibles as List<Rol> ?? new();
+    var sucursales = ViewBag.SucursalesDisponibles as List<Sucursal> ?? new();
+    var permisos = ViewBag.PermisosDisponibles as List<Permiso> ?? new();
+    var esSuperadmin = (bool)(ViewBag.UsuarioEsSuperadmin ?? false);
+}
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-titulo"><span><i class="bi bi-person-gear me-1"></i> Editar usuario</span></div>
+    <div class="rpe-tarjeta-cuerpo">
+        <form method="post" asp-action="Editar">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2 small"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="Nombres"></label>
+                    <input asp-for="Nombres" class="form-control" disabled="@(esSuperadmin && Model.Id != (int)ViewBag.MiId)" />
+                    <span asp-validation-for="Nombres" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="Apellidos"></label>
+                    <input asp-for="Apellidos" class="form-control" />
+                    <span asp-validation-for="Apellidos" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="NombreUsuario"></label>
+                    <input asp-for="NombreUsuario" class="form-control" />
+                    <span asp-validation-for="NombreUsuario" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="Correo"></label>
+                    <input asp-for="Correo" class="form-control" type="email" />
+                    <span asp-validation-for="Correo" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" asp-for="Contrasena"></label>
+                    <input asp-for="Contrasena" class="form-control" type="password" placeholder="Dejar en blanco para no cambiarla" />
+                    <span asp-validation-for="Contrasena" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" asp-for="RolId">Rol</label>
+                    <select asp-for="RolId" class="form-select" disabled="@(esSuperadmin && Model.Id != (int)(ViewBag.MiId ?? 0))">
+                        <option value="">-- Sin rol --</option>
+                        @foreach (var rol in roles)
+                        {
+                            <option value="@rol.Id">@rol.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" asp-for="SucursalId">Sucursal</label>
+                    <select asp-for="SucursalId" class="form-select">
+                        <option value="">-- Sin sucursal --</option>
+                        @foreach (var s in sucursales)
+                        {
+                            <option value="@s.Id">@s.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6 d-flex align-items-end gap-3 pb-1">
+                    <label class="form-check">
+                        <input asp-for="Activo" class="form-check-input" type="checkbox" />
+                        <span class="form-check-label">Cuenta activa</span>
+                    </label>
+                    <label class="form-check">
+                        <input asp-for="EsSuperadministrador" class="form-check-input" type="checkbox" disabled="@esSuperadmin" />
+                        <span class="form-check-label">Superadministrador</span>
+                    </label>
+                </div>
+                @if (!esSuperadmin)
+                {
+                    <div class="col-12">
+                        <label class="form-label">Permisos adicionales</label>
+                        <div class="border rounded-3 p-3 bg-light" style="max-height: 220px; overflow: auto;">
+                            @foreach (var grupo in permisos.GroupBy(p => p.Modulo))
+                            {
+                                <strong class="d-block mb-1 mt-2">@grupo.Key</strong>
+                                <div class="row">
+                                    @foreach (var p in grupo)
+                                    {
+                                        <div class="col-md-6 col-lg-4">
+                                            <label class="form-check small">
+                                                <input class="form-check-input" type="checkbox" name="PermisosAdicionales" value="@p.Id"
+                                                       checked="@Model.PermisosAdicionales.Contains(p.Id)" />
+                                                <span class="form-check-label">@p.Nombre</span>
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,97 @@
+@model PaginaResultado<ExistenciasVista>
+@{
+    ViewData["TituloPagina"] = "Inventario";
+    var busqueda = ViewBag.Busqueda as string ?? "";
+    var categoriaFiltro = ViewBag.CategoriaFiltro as int? ?? 0;
+    var categorias = ViewBag.Categorias as List<Categoria> ?? new();
+}
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="rpe-tarjeta h-100">
+            <div class="rpe-tarjeta-cuerpo">
+                <div class="text-muted small">Valor del inventario</div>
+                <div class="fs-3 fw-bold">@(((decimal)ViewBag.ValorInventario).ToString("N2"))</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="rpe-tarjeta h-100">
+            <div class="rpe-tarjeta-cuerpo">
+                <div class="text-muted small">Unidades en stock</div>
+                <div class="fs-3 fw-bold">@(((decimal)ViewBag.TotalUnidades).ToString("N0"))</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="rpe-tarjeta h-100">
+            <div class="rpe-tarjeta-cuerpo">
+                <div class="text-muted small">Productos con stock bajo</div>
+                <div class="fs-3 fw-bold text-danger">@ViewBag.ProductosBajos</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Existencias</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Movimientos"><i class="bi bi-list-stars me-1"></i>Movimientos</a>
+        @if (await Html.PuedeAsync("inventario.ajustar"))
+        {
+            <a class="btn btn-primary" asp-action="Ajustar"><i class="bi bi-plus-minus me-1"></i>Ajustar stock</a>
+        }
+    </div>
+</div>
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-5">
+        <input name="busqueda" value="@busqueda" class="form-control" placeholder="Buscar producto" />
+    </div>
+    <div class="col-md-4">
+        <select name="categoriaId" class="form-select">
+            <option value="0">Todas las categorías</option>
+            @foreach (var c in categorias)
+            {
+                <option value="@c.Id" selected="@(categoriaFiltro == c.Id)">@c.Nombre</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+    </div>
+</form>
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-cuerpo table-responsive">
+        <table class="table rpe-tabla mb-0">
+            <thead>
+                <tr><th>Código</th><th>Producto</th><th>Categoría</th><th class="text-center">Existencias</th><th class="text-end">Costo unit.</th><th class="text-end">Valor</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Lista.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Sin productos.</td></tr>
+                }
+                @foreach (var p in Model.Lista)
+                {
+                    <tr>
+                        <td class="text-muted">@p.Codigo</td>
+                        <td><a class="text-decoration-none text-body fw-semibold" asp-controller="Productos" asp-action="Detalle" asp-route-id="@p.ProductoId">@p.Nombre</a></td>
+                        <td>@p.Categoria</td>
+                        <td class="text-center fw-semibold @(p.RequiereReponer ? "text-danger" : "")">@p.Existencia.ToString("N0") @p.UnidadMedida</td>
+                        <td class="text-end">@p.CostoUnitario.ToString("N2")</td>
+                        <td class="text-end">@p.ValorInventario.ToString("N2")</td>
+                        <td>
+                            @if (p.RequiereReponer)
+                            {
+                                <span class="badge text-bg-danger">Stock bajo</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-success">Ok</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="Components/_Paginacion" model="Model" />

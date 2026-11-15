@@ -1,0 +1,56 @@
+@model PaginaResultado<InventarioFisicoVista>
+@{
+    ViewData["TituloPagina"] = "Conteos físicos";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Conteos físicos de inventario</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-controller="Inventario" asp-action="Index">Inventario</a>
+        @if (await Html.PuedeAsync("inventario.ajustar"))
+        {
+            <a class="btn btn-primary" asp-action="Crear"><i class="bi bi-plus-circle me-1"></i>Nuevo conteo</a>
+        }
+    </div>
+</div>
+<div class="rpe-tarjeta">
+    <div class="rpe-tarjeta-cuerpo table-responsive">
+        <table class="table rpe-tabla mb-0">
+            <thead>
+                <tr><th>Código</th><th>Fecha</th><th class="text-center">Productos</th><th>Estado</th><th>Realizado por</th><th class="text-end">Acciones</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Lista.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Sin conteos.</td></tr>
+                }
+                @foreach (var c in Model.Lista)
+                {
+                    <tr>
+                        <td class="fw-semibold">@c.Codigo</td>
+                        <td>@c.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-center">@c.Detalles</td>
+                        <td><span class="badge text-bg-@(c.Estado switch {
+                            RPE.Web.Modelos.Enumerados.EstadoDocumento.Completada => "success",
+                            RPE.Web.Modelos.Enumerados.EstadoDocumento.Anulada => "secondary",
+                            _ => "warning" })">@c.Estado</span></td>
+                        <td>@c.Usuario</td>
+                        <td class="text-end">
+                            @if (c.Estado == RPE.Web.Modelos.Enumerados.EstadoDocumento.Pendiente && await Html.PuedeAsync("inventario.ajustar"))
+                            {
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Contar" asp-route-id="@c.Id"><i class="bi bi-pencil-square"></i> Contar</a>
+                                <form method="post" asp-action="Anular" asp-route-id="@c.Id" class="d-inline" onsubmit="return confirm('¿Anular este conteo?');">
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i></button>
+                                </form>
+                            }
+                            else
+                            {
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@c.Id"><i class="bi bi-eye"></i></a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="Components/_Paginacion" model="Model" />

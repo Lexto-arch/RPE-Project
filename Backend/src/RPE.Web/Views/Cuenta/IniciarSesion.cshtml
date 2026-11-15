@@ -1,0 +1,60 @@
+@{
+    Layout = "_LayoutLogin";
+    ViewData["TituloPagina"] = "RPE";
+    var empresa = ViewBag.Empresa as RPE.Web.Modelos.Entidades.Empresa;
+}
+<div class="rpe-login">
+    <div class="rpe-login-caja">
+        <div class="rpe-login-marca">
+            <div class="rpe-marca-logo">R</div>
+            <div>
+                <div class="fw-bold fs-5">RPE</div>
+                <div class="text-muted" style="font-size: 0.75rem;">Sistema Integral de Gestión Empresarial</div>
+            </div>
+        </div>
+
+        @if (empresa != null)
+        {
+            <div class="text-center mb-3">
+                <div class="fw-semibold">@empresa.Nombre</div>
+                <div class="text-muted" style="font-size: 0.78rem;">Inicie sesión para continuar</div>
+            </div>
+        }
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-error d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-exclamation-triangle"></i>
+                <span>@ViewBag.Error</span>
+            </div>
+        }
+
+        <form method="post" asp-action="IniciarSesion" asp-controller="Cuenta">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="retorno" value="@ViewBag.Retorno" />
+            <div class="mb-3">
+                <label class="form-label" for="identificador">Usuario o correo</label>
+                <div class="rpe-buscador">
+                    <i class="bi bi-person"></i>
+                    <input class="form-control" id="identificador" name="identificador" required autofocus autocomplete="username"
+                           placeholder="ej. admin" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="contrasena">Contraseña</label>
+                <div class="rpe-buscador">
+                    <i class="bi bi-lock"></i>
+                    <input type="password" class="form-control" id="contrasena" name="contrasena" required autocomplete="current-password"
+                           placeholder="••••••••" />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar sesión
+            </button>
+        </form>
+
+        <div class="text-center mt-4">
+            <span class="text-muted" style="font-size: 0.72rem;">© @DateTime.Now.Year @(empresa?.Nombre ?? "RPE") · Versión 1.0</span>
+        </div>
+    </div>
+</div>
